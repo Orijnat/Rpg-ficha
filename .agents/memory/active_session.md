@@ -1,5 +1,12 @@
 # 🧠 Sessão Ativa — Grimorium RPG
 
+
+## 🗺️ 2026-12-02 — Consulta: cenários personalizados no Mapa Tático / API Crosshead (sem código)
+- Pergunta: criar campos de batalha/cenários visuais personalizados para mestres (estilo Crosshead Studios) ou usar API deles?
+- Contexto lido: skill `mapa-tatico`, `src/app/mapa-tatico/page.js`, `api.js` (get/updateTaticoMap), schema/controller/model backend via grep.
+- Achados: mapa já suporta fundo local de sessão (`sessionBg`, object URL) e fundo compartilhado por URL (`urlFundo`, persistido; `arquivoFundoId` existe mas sofre com disco efêmero Render/CORP). Crosshead Studios oferece Dungeondraft/RPG Map Maker/battlemaps via Patreon, **sem API pública documentada para integração third-party**; uso de assets embutidos exige avaliação de licença.
+- Recomendação dada: implementar biblioteca de cenários nativa (presets + cenários salvos por campanha com nome/url/grade), reaproveitando contrato atual; uploads persistentes exigiriam storage externo (R2/S3/Cloudinary) — decisão de infra pendente (operador recusou Supabase Storage antes).
+- Estado: **nenhum código alterado**; aguardando direção do usuário (só URL/presets, ou storage persistente, ou editor de cenas).
 ## 🐉 2026-11-24 — Ficha de NPC deixou de parecer ficha de jogador (commitado/pushado)
 - Pedido: "ao tentar editar um npc, estou acessando o npc, consta como se eu estivesse acessando a ficha de um jogador poderia corriir isso".
 - Skill carregada: `npc-curator`; discussão com `qa-judge` em 3 rodadas. Causa raiz: link "Acessar Ficha" abre `/personagem?inspect=${id}&type=npc`; `AuthContext` criava sintético com `id` numérico igual ao do catálogo (colisão com heróis) e rótulos/ícones/XP do layout de jogador. Merge de heróis (`{...c, ...fullChar}`) preservava `__npc`.

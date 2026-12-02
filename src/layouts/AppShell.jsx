@@ -240,15 +240,16 @@ export default function AppShell({ children }) {
                           <Crown size={10} /> Mestre
                         </span>
                       </div>
-                      <Link
-                        href="/admin"
+                      <button
+                        type="button"
+                        onClick={stopInspecting}
                         className="group flex min-h-11 items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all border border-amber-400/40 text-amber-300 hover:bg-amber-500/15 hover:border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.15)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                       >
-                        <span className="transition-transform group-hover:rotate-12 text-amber-400 drop-shadow-[0_0_8px_#f59e0b]">
-                          <Crown size={16} />
+                        <span className="transition-transform group-hover:scale-110 text-amber-400 drop-shadow-[0_0_8px_#f59e0b]">
+                          <X size={16} />
                         </span>
-                        <span className="font-cinzel tracking-wider">Câmara do Mestre</span>
-                      </Link>
+                        <span className="font-cinzel tracking-wider">Sair da Inspeção</span>
+                      </button>
                     </>
                   )}
                 </div>

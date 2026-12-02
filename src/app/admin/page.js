@@ -209,10 +209,6 @@ export default function AdminIndex() {
   }, [table, campaignLoaded, isMaster, user?.id]);
 
   const updateTable = (patch) => setTable((current) => ({ ...current, ...patch }));
-  const activeCharacters = useMemo(
-    () => displayedCharacters.filter((character) => character.hp > 0),
-    [displayedCharacters]
-  );
 
   const addNpc = () => {
     updateTable({
@@ -401,23 +397,6 @@ export default function AdminIndex() {
             )}
           </div>
         </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          ["Heróis vivos", activeCharacters.length, Users, "text-emerald-400"],
-          ["Personagens", displayedCharacters.length, ScrollText, "text-primary"],
-          ["NPCs preparados", table.npcs.length, Skull, "text-rose-400"],
-          ["Na iniciativa", table.initiative.length, Swords, "text-amber-400"],
-        ].map(([label, value, Icon, colorClass]) => (
-          <Card key={label} variant="war-room" className="p-4 sm:p-5">
-            <div className="flex items-center justify-between">
-              <span className="font-cinzel text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</span>
-              <Icon size={17} className={colorClass} />
-            </div>
-            <strong className="mt-2 block font-cinzel text-3xl font-bold text-foreground font-tabular">{value}</strong>
-          </Card>
-        ))}
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
