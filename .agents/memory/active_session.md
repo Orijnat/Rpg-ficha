@@ -1,6 +1,13 @@
 # 🧠 Sessão Ativa — Grimorium RPG
 
 
+## 🗺️ 2026-12-02 — Token do mapa tático com imagem (commitado/pushado)
+- Pedido: permitir atribuir imagens aos botões/tokens dos personagens no mapa tático. Depois: "mande para a main".
+- **Front** `src/app/mapa-tatico/page.js` (`ae55430`): token recebe `imagem` (URL, ≤2048). `addToken` herda avatar de herói/NPC (`avatar`/`dadosExtras.avatar`). Painel do token selecionado: input "Imagem (URL)" + limpar; escolher ícone limpa imagem. Canvas: `<img>` circular absoluta sobre o token, `onError` oculta e cai no ícone. ESLint: 0 erros (3 warnings pré-existentes).
+- **Back** (`f71f707`): `tokenMapaSchema.imagem` string max 2048 nullable opcional; `mapaTaticoController` merge de membro preserva `imagem` (mesmo padrão de `icone/hp`). Testes: +2 schema (URL/nula) + asserção no merge; `node --test test/mapa_tatico.test.js` **17/17 pass**.
+- **Deploy**: front Vercel auto; backend Render exige **Manual Deploy** para o schema/merge novo valer em produção.
+- Estado: pushado em `main` nos dois repos. Pendente: validação visual manual (URL inválida deve cair no ícone).
+
 ## 🗺️ 2026-12-02 — Consulta: cenários personalizados no Mapa Tático / API Crosshead (sem código)
 - Pergunta: criar campos de batalha/cenários visuais personalizados para mestres (estilo Crosshead Studios) ou usar API deles?
 - Contexto lido: skill `mapa-tatico`, `src/app/mapa-tatico/page.js`, `api.js` (get/updateTaticoMap), schema/controller/model backend via grep.

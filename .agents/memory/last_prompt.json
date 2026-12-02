@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-02T00:00:00-03:00",
-  "session_id": "mapa-tatico-cenarios-crosshead-2026-12-02",
-  "user_prompt": "para o mapa tatico, poderia criar um campo para os smestres criarem campos de batala/ campos visuais peronalizados similar as aplicacoes de crossheadstudios, ou usar uma api deles para isto?",
-  "status": "answered_feasibility",
-  "notes": "Consulta de viabilidade: criar campos de batalha/cenários visuais personalizados no mapa tático (estilo Crosshead Studios) ou usar API Crosshead. Nenhum código alterado. Resposta: Crosshead sem API pública p/ integração third-party; recomendar biblioteca de cenários nativa no Grimorium (reaproveitando urlFundo/sessionBg), com storage persistente para uploads se desejado."
+  "timestamp": "2026-12-02T00:30:00-03:00",
+  "session_id": "mapa-tatico-token-imagem-2026-12-02",
+  "user_prompt": "poderia permitir que no mapa tatico pudesse atribuir imaens aos botons dos perosnaens? ... mande para a main",
+  "status": "committed_and_pushed",
+  "notes": "Adicionada imagem URL aos tokens do mapa tático. Front: campo imagem no token, herda avatar ao adicionar, UI para set/clear, img circular no canvas com fallback. Back: schema imagem string<=2048 nullable, merge membro preserva imagem, testes 17/17. Commits: front ae55430, back f71f707, ambos pushados em main."
 }
