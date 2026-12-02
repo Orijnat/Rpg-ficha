@@ -194,6 +194,9 @@ export default function MapaTaticoPage() {
 
   const addToken = (kind, source) => {
     updateTokens((tokens) => {
+      const avatar = kind === "sheet"
+        ? (source.avatar || source.dadosExtras?.avatar || null)
+        : (source.avatar || source.dadosExtras?.avatar || null);
       const next = {
         id: uid(),
         tipo: kind === "sheet" ? "personagem" : "monstro",
@@ -205,6 +208,7 @@ export default function MapaTaticoPage() {
         hp: source.hp ?? null,
         hpMax: source.hpMax ?? null,
         icone: defaultTokenIcon(kind === "sheet" ? "personagem" : "monstro"),
+        imagem: typeof avatar === "string" && avatar.trim() ? avatar.trim().slice(0, 2048) : null,
       };
       return [...tokens, next];
     });
@@ -217,6 +221,11 @@ export default function MapaTaticoPage() {
 
   const setTokenIcon = (tokenId, icone) => {
     updateTokens((tokens) => tokens.map((t) => (t.id === tokenId ? { ...t, icone } : t)));
+  };
+
+  const setTokenImage = (tokenId, imagem) => {
+    const value = typeof imagem === "string" && imagem.trim() ? imagem.trim().slice(0, 2048) : null;
+    updateTokens((tokens) => tokens.map((t) => (t.id === tokenId ? { ...t, imagem: value } : t)));
   };
 
   const cycleTokenSize = (tokenId) => {
@@ -536,17 +545,32 @@ export default function MapaTaticoPage() {
                       </div>
                     </div>
                   )}
+                  <span className="mt-1.5 block font-cinzel text-[8px] font-bold uppercase tracking-widest text-muted-foreground">Imagem (URL)</span>
+                  <div className="mt-1 flex items-center gap-1">
+                    <input
+                      type="url"
+                      value={selected.imagem || ""}
+                      onChange={(e) => setTokenImage(selected.id, e.target.value)}
+                      placeholder="https://.../avatar.png"
+                      aria-label="URL da imagem da miniatura"
+                      className="min-h-8 w-full rounded border border-white/10 bg-background/70 px-2 font-mono text-[10px] text-foreground outline-none focus:border-primary"
+                    />
+                    {selected.imagem && (
+                      <button type="button" onClick={() => setTokenImage(selected.id, null)} className="min-h-8 rounded border border-white/10 px-1.5 text-[10px] text-muted-foreground hover:text-rose-300" title="Remover imagem" aria-label="Remover imagem">✕</button>
+                    )}
+                  </div>
+                  <p className="mt-1 text-[9px] italic text-muted-foreground">URL de imagem; substitui o ícone no token.</p>
                   <span className="mt-1.5 block font-cinzel text-[8px] font-bold uppercase tracking-widest text-muted-foreground">Ícone</span>
                   <div className="mt-1 grid grid-cols-12 gap-1">
                     {ICON_OPTIONS.map((key) => {
                       const Ico = TOKEN_ICONS[key];
                       const activeIcone = selected.icone || defaultTokenIcon(selected.tipo);
-                      const isActive = activeIcone === key;
+                      const isActive = activeIcone === key && !selected.imagem;
                       return (
                         <button
                           key={key}
                           type="button"
-                          onClick={() => setTokenIcon(selected.id, key)}
+                          onClick={() => { setTokenIcon(selected.id, key); setTokenImage(selected.id, null); }}
                           title={key}
                           aria-label={`Ícone ${key}`}
                           aria-pressed={isActive}
@@ -624,8 +648,18 @@ export default function MapaTaticoPage() {
                 aria-label={`Miniatura de ${tokenItem.name}`}
               >
                 <TokenIcon size={size * 0.4} className="text-black/60" />
+                {tokenItem.imagem && (
+                  // eslint-disable-next-line @next/next/no-img-element -- URL arbitrária do usuário no canvas do mapa
+                  <img
+                    src={tokenItem.imagem}
+                    alt=""
+                    className="absolute inset-0 h-full w-full rounded-full object-cover"
+                    draggable={false}
+                    onError={(e) => { e.currentTarget.style.display = "none"; }}
+                  />
+                )}
                 {hpPct !== null && (
-                  <span className="absolute -bottom-1.5 left-1 right-1 h-1.5 overflow-hidden rounded-full border border-black/60 bg-black/70">
+                  <span className="absolute -bottom-1.5 left-1 right-1 z-10 h-1.5 overflow-hidden rounded-full border border-black/60 bg-black/70">
                     <span className={`block h-full ${hpPct > 50 ? "bg-emerald-500" : hpPct > 25 ? "bg-amber-400" : "bg-rose-500"}`} style={{ width: `${hpPct}%` }} />
                   </span>
                 )}
