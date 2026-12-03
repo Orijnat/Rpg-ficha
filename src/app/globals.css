@@ -569,32 +569,23 @@
     position: relative;
     isolation: isolate;
     background:
-      radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--primary) 12%, var(--card)) 0%, transparent 65%),
-      radial-gradient(ellipse at 10% 100%, color-mix(in srgb, var(--primary) 6%, transparent) 0%, transparent 50%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 40%),
-      var(--card);
-    border: 1px solid color-mix(in srgb, var(--primary) 36%, rgba(255, 255, 255, 0.08));
+      linear-gradient(180deg, color-mix(in srgb, var(--primary) 4%, var(--card)) 0%, var(--card) 100%);
+    border: 1px solid color-mix(in srgb, var(--primary) 24%, rgba(255, 255, 255, 0.08));
     border-radius: 1rem;
     box-shadow:
-      0 24px 60px -12px rgba(0, 0, 0, 0.85),
-      0 4px 16px rgba(0, 0, 0, 0.6),
-      inset 0 1px 1px rgba(255, 255, 255, 0.1),
-      inset 0 0 24px rgba(0, 0, 0, 0.5),
-      inset 0 0 0 1px color-mix(in srgb, var(--primary) 10%, transparent);
-    transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+      0 12px 30px -14px rgba(0, 0, 0, 0.85),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    transition: border-color 180ms ease, box-shadow 180ms ease;
   }
 
-  /* Filigrana dourada central no topo do card */
+  /* Filete de destaque discreto para ajudar a separar superfícies */
   .grimoire-card::before {
     content: "";
     position: absolute;
-    top: 0;
-    left: 15%;
-    right: 15%;
-    height: 2px;
+    inset: 0 12% auto;
+    height: 1px;
     background: linear-gradient(90deg, transparent 0%, var(--primary) 50%, transparent 100%);
-    opacity: 0.85;
-    box-shadow: 0 0 10px var(--primary);
+    opacity: 0.45;
     pointer-events: none;
   }
 
@@ -606,26 +597,24 @@
   .bracket-corners::after {
     content: "";
     position: absolute;
-    width: 14px;
-    height: 14px;
+    width: 10px;
+    height: 10px;
     border-color: var(--primary);
-    opacity: 0.9;
+    opacity: 0.55;
     pointer-events: none;
     transition: all 0.2s ease;
   }
   .bracket-corners::before {
     top: 5px;
     left: 5px;
-    border-top: 2px solid;
-    border-left: 2px solid;
-    box-shadow: -2px -2px 6px -1px var(--theme-accent-glow);
+    border-top: 1px solid;
+    border-left: 1px solid;
   }
   .bracket-corners::after {
     bottom: 5px;
     right: 5px;
-    border-bottom: 2px solid;
-    border-right: 2px solid;
-    box-shadow: 2px 2px 6px -1px var(--theme-accent-glow);
+    border-bottom: 1px solid;
+    border-right: 1px solid;
   }
 
   .hero-folio {

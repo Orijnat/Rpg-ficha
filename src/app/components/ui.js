@@ -239,24 +239,23 @@ export function EditableNumber({
 
 export function SectionHeader({ title, icon, subtitle }) {
   return (
-    <div className="mb-4 sm:mb-5 border-b border-primary/30 pb-3">
+    <div className="mb-4 border-b border-primary/20 pb-3">
       <div className="flex items-center gap-3">
         {icon ? (
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/60 bg-gradient-to-b from-primary/25 to-primary/5 text-primary shadow-[0_0_20px_color-mix(in_srgb,var(--primary)_35%,transparent)] transition-transform hover:scale-110">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
             {icon}
           </span>
         ) : null}
         <div className="min-w-0 flex-1">
-          <h3 className="font-cinzel text-xs sm:text-sm font-bold uppercase tracking-[0.24em] text-foreground flex items-center gap-2">
+          <h3 className="flex items-center gap-2 font-cinzel text-sm font-bold uppercase tracking-[0.12em] text-foreground sm:text-base">
             <span>{title}</span>
-            <span className="text-[10px] text-primary/60 hidden sm:inline">✦</span>
           </h3>
           {subtitle && (
-            <p className="font-journal text-xs italic text-muted-foreground/90 mt-0.5">{subtitle}</p>
+            <p className="mt-1 font-journal text-sm leading-5 text-muted-foreground">{subtitle}</p>
           )}
         </div>
-        <div className="hidden h-px w-20 bg-gradient-to-r from-primary/60 via-primary/20 to-transparent sm:block" />
-        <span className="h-2 w-2 rotate-45 border border-primary/80 bg-primary/40 shadow-[0_0_8px_var(--primary)]" />
+        <div className="hidden h-px max-w-24 flex-1 bg-gradient-to-r from-primary/35 to-transparent sm:block" />
+        <span className="h-1.5 w-1.5 rotate-45 bg-primary/60" aria-hidden="true" />
       </div>
     </div>
   );
@@ -266,7 +265,7 @@ export function Card({ children, className = "", variant = "grimoire" }) {
   const cardClass = variant === "war-room" ? "war-room-card" : "grimoire-card";
   return (
     <div
-      className={`${cardClass} bracket-corners interactive-lift relative overflow-hidden rounded-2xl p-5 sm:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.5)] transition-all ${className}`}
+      className={`${cardClass} relative overflow-hidden rounded-2xl p-4 shadow-[0_12px_36px_rgba(0,0,0,0.32)] transition-[border-color,box-shadow] sm:p-5 ${className}`}
     >
       {children}
     </div>

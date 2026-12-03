@@ -159,7 +159,7 @@ export default function Personagem() {
       {/* Folio Header do Personagem */}
       <Card className="p-5 sm:p-7">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.3em] text-primary">
               <span>✦</span>
               {isNpcSheet ? (
@@ -318,6 +318,10 @@ export default function Personagem() {
         </div>
       </Card>
 
+      <Card>
+        <RecursosCombate />
+      </Card>
+
       {/* Ações & Ataques */}
       <Card>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -335,43 +339,61 @@ export default function Personagem() {
           </button>
         </div>
 
-        <div className="mt-3 space-y-2">
+        <div className="mt-4 space-y-3">
+          {acoes.length === 0 && (
+            <p className="rounded-xl border border-dashed border-border bg-background/30 px-4 py-3 text-sm leading-6 text-muted-foreground">
+              Nenhuma ação cadastrada. Adicione ataques, técnicas ou magias para encontrá-los rapidamente durante a sessão.
+            </p>
+          )}
           {acoes.map((acao, index) => (
-            <div key={index} className="grid gap-2 rounded-xl border border-border bg-secondary/40 p-3 sm:grid-cols-[1fr_140px_140px_120px_36px]">
-              <input
-                type="text"
-                value={acao.nome || ""}
-                onChange={(e) => updateAcao(index, { nome: e.target.value })}
-                placeholder="Nome da ação / ataque"
-                className="w-full rounded border border-border bg-input-background px-2 py-1 text-xs font-bold text-foreground outline-none focus:border-primary"
-              />
-              <input
-                type="text"
-                value={acao.tipo || ""}
-                onChange={(e) => updateAcao(index, { tipo: e.target.value })}
-                placeholder="Tipo (Ataque, Magia...)"
-                className="rounded border border-border bg-input-background px-2 py-1 text-xs text-foreground outline-none focus:border-primary"
-              />
-              <input
-                type="text"
-                value={acao.dano || ""}
-                onChange={(e) => updateAcao(index, { dano: e.target.value })}
-                placeholder="Dano / Efeito"
-                className="rounded border border-border bg-input-background px-2 py-1 text-xs text-foreground outline-none focus:border-primary"
-              />
-              <input
-                type="text"
-                value={acao.bonus || ""}
-                onChange={(e) => updateAcao(index, { bonus: e.target.value })}
-                placeholder="Bônus / Alvo"
-                className="rounded border border-border bg-input-background px-2 py-1 text-xs text-foreground outline-none focus:border-primary"
-              />
-              <div className="flex items-end justify-center">
+            <div key={index} className="grid gap-3 rounded-xl border border-border bg-background/35 p-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+              <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Nome da ação
+                <input
+                  type="text"
+                  value={acao.nome || ""}
+                  onChange={(e) => updateAcao(index, { nome: e.target.value })}
+                  placeholder="Ex.: Golpe pesado"
+                  className="min-h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm font-semibold normal-case tracking-normal text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Tipo
+                <input
+                  type="text"
+                  value={acao.tipo || ""}
+                  onChange={(e) => updateAcao(index, { tipo: e.target.value })}
+                  placeholder="Ataque, magia..."
+                  className="min-h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm normal-case tracking-normal text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Dano ou efeito
+                <input
+                  type="text"
+                  value={acao.dano || ""}
+                  onChange={(e) => updateAcao(index, { dano: e.target.value })}
+                  placeholder="Ex.: 1d8 + FOR"
+                  className="min-h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm normal-case tracking-normal text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Bônus ou alvo
+                <input
+                  type="text"
+                  value={acao.bonus || ""}
+                  onChange={(e) => updateAcao(index, { bonus: e.target.value })}
+                  placeholder="Ex.: +4 / Defesa"
+                  className="min-h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm normal-case tracking-normal text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </label>
+              <div className="flex items-end justify-end sm:col-span-2 xl:col-span-1">
                 <button
                   type="button"
                   onClick={() => removeAcao(index)}
-                  className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
+                  className="flex min-h-11 w-11 items-center justify-center rounded-lg border border-transparent text-muted-foreground transition hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   title="Remover ação"
+                  aria-label={`Remover ${acao.nome || `ação ${index + 1}`}`}
                 >
                   <Trash2 size={15} />
                 </button>
@@ -384,14 +406,14 @@ export default function Personagem() {
       {/* Raça & Ascensão */}
       <Card>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <SectionHeader
               title="Raça, Classe & Ascensão"
               subtitle="A raça soma seu bônus 5e; a classe define o Dado de Vida e as habilidades de nível"
               icon={<Dna size={15} />}
             />
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <label className="flex flex-col gap-1 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+            <div className="mt-4 grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Raça
                 <select
                   value={race?.id || ""}
@@ -400,7 +422,7 @@ export default function Personagem() {
                     if (option) updateRace(option); // a raça só pode ser definida uma vez
                   }}
                   disabled={Boolean(race)}
-                  className="h-9 rounded-lg border border-border bg-input-background px-2.5 text-xs font-normal text-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:opacity-70 normal-case"
+                  className="h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm font-normal text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-70 normal-case"
                   aria-label={isNpcSheet ? "Raça do monstro" : "Raça do herói"}
                   title={race ? "A raça já foi definida e só o mestre pode alterar." : "Escolha com cuidado: a raça só pode ser definida uma vez."}
                 >
@@ -412,7 +434,7 @@ export default function Personagem() {
                   ))}
                 </select>
               </label>
-              <label className="flex flex-col gap-1 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+              <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Classe
                 <select
                   value={classe?.id || ""}
@@ -421,7 +443,7 @@ export default function Personagem() {
                     if (option) updateClass(option); // a classe só pode ser definida uma vez
                   }}
                   disabled={Boolean(classe)}
-                  className="h-9 rounded-lg border border-border bg-input-background px-2.5 text-xs font-normal text-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:opacity-70 normal-case"
+                  className="h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm font-normal text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-70 normal-case"
                   aria-label={isNpcSheet ? "Classe do monstro" : "Classe do herói"}
                   title={classe ? "A classe já foi definida e só o mestre pode alterar." : "Escolha com cuidado: a classe só pode ser definida uma vez."}
                 >
@@ -433,7 +455,7 @@ export default function Personagem() {
                   ))}
                 </select>
               </label>
-              <span className="max-w-[16rem] text-[10px] text-muted-foreground">
+              <span className="rounded-lg border border-primary/15 bg-background/30 px-3 py-2 text-xs leading-5 text-muted-foreground sm:col-span-2">
                 {classe
                   ? `${classe.description ?? ""} ${race?.trait ? race.trait : ""} · Raça e classe já seladas — só o mestre pode alterar.`
                   : "Defina a raça e a classe uma única vez. A raça SOMA seu bônus sobre seus status; a classe define o Dado de Vida e a vida máxima (nível 1) — depois, só o mestre pode mudar."}
@@ -532,11 +554,6 @@ export default function Personagem() {
             <StatBox key={attr} label={attr} value={data[attr]} onChange={(value) => upd(attr, value)} />
           ))}
         </div>
-      </Card>
-
-      {/* Seção de Recursos de Combate */}
-      <Card>
-        <RecursosCombate />
       </Card>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
