@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { EditableText } from "../../../components/ui";
 import { createCharacterOnBackend } from "../../../../lib/api";
 import { useAuth } from "../../../context/AuthContext";
 
@@ -42,21 +43,22 @@ export default function NewPersonagem() {
       )}
 
       <div>
-        <label className="block text-sm text-[var(--theme-subtitle)]">Nome do Personagem</label>
-        <input
+        <span className="block text-sm text-[var(--theme-subtitle)]">Nome do Personagem</span>
+        <EditableText
+          label="Nome do Personagem"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={setName}
           placeholder="Ex: Sir Percival"
-          required
           className="mt-1 w-full rounded-md bg-[#0b0d12] border border-white/10 px-3 py-2 text-[#f5efdf] outline-none focus:border-primary"
         />
       </div>
 
       <div>
-        <label className="block text-sm text-[var(--theme-subtitle)]">Classe / Papel</label>
-        <input
+        <span className="block text-sm text-[var(--theme-subtitle)]">Classe / Papel</span>
+        <EditableText
+          label="Classe / Papel"
           value={job}
-          onChange={(e) => setJob(e.target.value)}
+          onChange={setJob}
           placeholder="Ex: Paladino, Mercenário"
           className="mt-1 w-full rounded-md bg-[#0b0d12] border border-white/10 px-3 py-2 text-[#f5efdf] outline-none focus:border-primary"
         />

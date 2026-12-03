@@ -19,7 +19,7 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
-import { Card, SectionHeader } from "../../components/ui";
+import { Card, EditableFieldModal, EditableNumber, EditableSelect, EditableText, SectionHeader } from "../../components/ui";
 import ConfirmDialog from "../../components/admin/ConfirmDialog";
 import {
   createGameSession,
@@ -80,9 +80,9 @@ function SessionNotesField({ session, onSave }) {
   return (
     <div className="rounded-xl border border-primary/25 bg-background/40 p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <label className="flex items-center gap-1.5 font-serif text-xs font-bold uppercase tracking-wider text-primary" htmlFor={`notas-${session.id}`}>
+        <span className="flex items-center gap-1.5 font-serif text-xs font-bold uppercase tracking-wider text-primary">
           <NotebookPen size={13} className="text-primary" /> O que aconteceu na sessão?
-        </label>
+        </span>
         <button
           type="button"
           onClick={handleSave}
@@ -93,11 +93,11 @@ function SessionNotesField({ session, onSave }) {
           Salvar registro
         </button>
       </div>
-      <textarea
-        id={`notas-${session.id}`}
+      <EditableText
+        label={`Resumo da sessão ${session.numero ?? ""}`}
+        multiline
         value={texto}
-        onChange={(e) => setTexto(e.target.value)}
-        rows={3}
+        onChange={setTexto}
         placeholder="Resumo do que rolou na mesa: cenas marcantes, decisões tomadas, XP pago, recados dos heróis..."
         className="w-full resize-none rounded-lg border border-border bg-input-background px-3 py-2 text-xs text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary"
       />
@@ -238,7 +238,11 @@ export default function AdminSessoesPage() {
 
   const handleSaveNewSession = async (e) => {
     e.preventDefault();
-    if (!sessionTitle.trim()) return;
+    if (!sessionTitle.trim()) {
+      setError("Informe o título da sessão antes de salvar.");
+      return;
+    }
+    setError("");
 
     const cenasPayload = cenas
       .map((cena, i) => ({
@@ -548,20 +552,19 @@ export default function AdminSessoesPage() {
           <SectionHeader title="Planejar Próxima Sessão" icon={<Calendar size={16} />} />
           <form onSubmit={handleSaveNewSession} className="mt-4 space-y-4">
             <div>
-              <label htmlFor="campaign-session-template" className="block text-xs font-bold uppercase text-muted-foreground">
+              <span className="block text-xs font-bold uppercase text-muted-foreground">
                 Começar com um modelo
-              </label>
-              <select
-                id="campaign-session-template"
+              </span>
+              <EditableSelect
+                label="Começar com um modelo"
                 value={sessionTemplateId}
-                onChange={(e) => handleSessionTemplateChange(e.target.value)}
+                onChange={handleSessionTemplateChange}
+                options={[
+                  { value: "", label: "Sessão em branco" },
+                  ...SESSION_TEMPLATES.map((template) => ({ value: template.id, label: template.label })),
+                ]}
                 className="mt-1 min-h-10 w-full rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary sm:max-w-sm"
-              >
-                <option value="">Sessão em branco</option>
-                {SESSION_TEMPLATES.map((template) => (
-                  <option key={template.id} value={template.id}>{template.label}</option>
-                ))}
-              </select>
+              />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-[100px_1fr_180px]">
@@ -569,12 +572,12 @@ export default function AdminSessoesPage() {
                 <label className="block text-xs font-bold uppercase text-muted-foreground">
                   Número #
                 </label>
-                <input
-                  type="number"
-                  min="1"
+                <EditableNumber
+                  label="Número da sessão"
+                  min={1}
                   value={sessionNum}
-                  onChange={(e) => setSessionNum(Number(e.target.value))}
-                  className="mt-1 min-h-10 w-full rounded border border-border bg-input-background text-center font-mono text-sm text-foreground outline-none focus:border-primary"
+                  onChange={setSessionNum}
+                  className="mt-1 min-h-10 w-full justify-center rounded border border-border bg-input-background text-center font-mono text-sm text-foreground outline-none focus:border-primary"
                 />
               </div>
 
@@ -582,11 +585,10 @@ export default function AdminSessoesPage() {
                 <label className="block text-xs font-bold uppercase text-muted-foreground">
                   Título da Sessão *
                 </label>
-                <input
-                  type="text"
-                  required
+                <EditableText
+                  label="Título da Sessão"
                   value={sessionTitle}
-                  onChange={(e) => setSessionTitle(e.target.value)}
+                  onChange={setSessionTitle}
                   placeholder="Ex.: Capítulo 4: As Profundezas da Cripta"
                   className="mt-1 min-h-10 w-full rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
                 />
@@ -596,10 +598,11 @@ export default function AdminSessoesPage() {
                 <label className="block text-xs font-bold uppercase text-muted-foreground">
                   Data Prevista
                 </label>
-                <input
+                <EditableFieldModal
                   type="date"
+                  label="Data Prevista"
                   value={sessionDate}
-                  onChange={(e) => setSessionDate(e.target.value)}
+                  onChange={setSessionDate}
                   className="mt-1 min-h-10 w-full rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
                 />
               </div>
@@ -611,12 +614,12 @@ export default function AdminSessoesPage() {
                 <label className="block text-xs font-bold uppercase text-muted-foreground">
                   Recompensa de XP Total da Sessão
                 </label>
-                <input
-                  type="number"
-                  min="0"
+                <EditableNumber
+                  label="Recompensa de XP Total da Sessão"
+                  min={0}
                   value={recompensaXp}
-                  onChange={(e) => setRecompensaXp(Number(e.target.value))}
-                  className="mt-1 min-h-10 w-full rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
+                  onChange={setRecompensaXp}
+                  className="mt-1 min-h-10 w-full justify-center rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
                 />
               </div>
 
@@ -624,10 +627,10 @@ export default function AdminSessoesPage() {
                 <label className="block text-xs font-bold uppercase text-muted-foreground">
                   Tesouro & Itens Especiais
                 </label>
-                <input
-                  type="text"
+                <EditableText
+                  label="Tesouro & Itens Especiais"
                   value={recompensaTesouro}
-                  onChange={(e) => setRecompensaTesouro(e.target.value)}
+                  onChange={setRecompensaTesouro}
                   placeholder="Moedas, pergaminhos ou relíquias..."
                   className="mt-1 min-h-10 w-full rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
                 />
@@ -655,10 +658,10 @@ export default function AdminSessoesPage() {
                       <span className="shrink-0 font-mono text-[10px] font-bold uppercase text-muted-foreground">
                         Cena {cenaIdx + 1}
                       </span>
-                      <input
-                        type="text"
+                      <EditableText
+                        label={`Título da cena ${cenaIdx + 1}`}
                         value={cena.titulo}
-                        onChange={(e) => atualizarCena(cena.id, { titulo: e.target.value })}
+                        onChange={(value) => atualizarCena(cena.id, { titulo: value })}
                         placeholder="Ex.: A Chegada à Estalagem"
                         className="min-h-9 w-full rounded-lg border border-border bg-input-background px-3 text-xs text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary"
                       />
@@ -671,10 +674,11 @@ export default function AdminSessoesPage() {
                         <Trash2 size={14} />
                       </button>
                     </div>
-                    <textarea
+                    <EditableText
+                      label={`Descrição da cena ${cenaIdx + 1}`}
+                      multiline
                       value={cena.descricao}
-                      onChange={(e) => atualizarCena(cena.id, { descricao: e.target.value })}
-                      rows={2}
+                      onChange={(value) => atualizarCena(cena.id, { descricao: value })}
                       placeholder="O que acontece nesta cena, o que os heróis enfrentam, o que descobre..."
                       className="w-full resize-none rounded-lg border border-border bg-input-background px-3 py-2 text-xs text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary"
                     />
@@ -700,10 +704,10 @@ export default function AdminSessoesPage() {
               <div className="space-y-2">
                 {objetivos.map((objetivo) => (
                   <div key={objetivo.id} className="flex items-center gap-2">
-                    <input
-                      type="text"
+                    <EditableText
+                      label="Objetivo da sessão"
                       value={objetivo.texto}
-                      onChange={(e) => atualizarObjetivo(objetivo.id, { texto: e.target.value })}
+                      onChange={(value) => atualizarObjetivo(objetivo.id, { texto: value })}
                       placeholder="Ex.: Encontrar o mensageiro da coroa"
                       className="min-h-9 w-full rounded-lg border border-border bg-input-background px-3 text-xs text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary"
                     />

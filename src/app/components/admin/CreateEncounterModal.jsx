@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LoaderCircle, Swords, X } from "lucide-react";
 import { useStableCallback } from "../../../hooks/useStableCallback";
+import { EditableNumber, EditableSelect, EditableText } from "../ui";
 
 const TIPOS_ENCONTRO = [
   { id: "combate", label: "Combate Tático" },
@@ -154,64 +155,54 @@ function CreateEncounterBody({ dialogRef, onClose, onSubmit, onCreated }) {
           <div data-lenis-prevent className="overflow-y-auto px-5 py-4">
             <div className="grid gap-4 sm:grid-cols-[1.5fr_1fr]">
               <div>
-                <label htmlFor="create-encontro-nome" className="block text-xs font-bold uppercase text-muted-foreground">
+                <span className="block text-xs font-bold uppercase text-muted-foreground">
                   Nome do Encontro *
-                </label>
-                <input
-                  id="create-encontro-nome"
-                  type="text"
-                  required
+                </span>
+                <EditableText
+                  label="Nome do encontro"
                   value={nome}
-                  onChange={(e) => setNome(e.target.value)}
+                  onChange={setNome}
                   placeholder="Ex.: Emboscada nas Ruínas Antigas"
                   className="mt-1 min-h-10 w-full rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
                 />
               </div>
 
               <div>
-                <label htmlFor="create-encontro-tipo" className="block text-xs font-bold uppercase text-muted-foreground">
+                <span className="block text-xs font-bold uppercase text-muted-foreground">
                   Tipo de Encontro
-                </label>
-                <select
-                  id="create-encontro-tipo"
+                </span>
+                <EditableSelect
+                  label="Tipo de encontro"
                   value={tipo}
-                  onChange={(e) => setTipo(e.target.value)}
+                  onChange={setTipo}
+                  options={TIPOS_ENCONTRO.map((entry) => ({ value: entry.id, label: entry.label }))}
                   className="mt-1 min-h-10 w-full rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
-                >
-                  {TIPOS_ENCONTRO.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.label}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
             </div>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr]">
               <div>
-                <label htmlFor="create-encontro-xp" className="block text-xs font-bold uppercase text-muted-foreground">
+                <span className="block text-xs font-bold uppercase text-muted-foreground">
                   XP Total do Encontro
-                </label>
-                <input
-                  id="create-encontro-xp"
-                  type="number"
-                  min="0"
+                </span>
+                <EditableNumber
+                  label="XP total do encontro"
+                  min={0}
                   value={xp}
-                  onChange={(e) => setXp(Number(e.target.value))}
-                  title="Total do encontro: dividido igualmente entre os heróis da iniciativa"
+                  onChange={setXp}
                   className="mt-1 min-h-10 w-full rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
                 />
               </div>
 
               <div>
-                <label htmlFor="create-encontro-tesouro" className="block text-xs font-bold uppercase text-muted-foreground">
+                <span className="block text-xs font-bold uppercase text-muted-foreground">
                   Tesouro
-                </label>
-                <input
-                  id="create-encontro-tesouro"
-                  type="text"
+                </span>
+                <EditableText
+                  label="Tesouro do encontro"
                   value={tesouro}
-                  onChange={(e) => setTesouro(e.target.value)}
+                  onChange={setTesouro}
                   placeholder="Ex.: 500 pe / artefato lendário"
                   className="mt-1 min-h-10 w-full rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
                 />

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Dices, LockKeyhole } from "lucide-react";
+import { useState, useEffect, useId } from "react";
+import { Check, Dices, LockKeyhole, Pencil, X } from "lucide-react";
+import { createPortal } from "react-dom";
 import { calculateModifier, formatModifier } from "../../lib/modifiers";
 import { useDice } from "../context/DiceContext";
 
@@ -63,25 +64,101 @@ function toSafeString(v) {
   return String(v);
 }
 
-export function EditableText({
+export function EditableFieldModal({
   value,
   onChange,
   className = "",
   multiline = false,
   placeholder = "—",
   disabled = false,
-  label = "Texto editável",
+  label = "Campo editável",
+  type = "text",
+  min,
+  max,
+  options = [],
+  decimal = false,
+  allowEmpty = false,
+  maxLength,
+  suggestions = [],
 }) {
   const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(toSafeString(value));
+  const [error, setError] = useState("");
+  const fieldId = useId().replace(/:/g, "");
   const safeValue = toSafeString(value);
-  const [draft, setDraft] = useState(safeValue);
+  const normalizedOptions = options.map((option) =>
+    typeof option === "string" ? { value: option, label: option } : option
+  );
+  const displayValue = type === "select"
+    ? normalizedOptions.find((option) => String(option.value) === safeValue)?.label ?? safeValue
+    : safeValue;
 
   useEffect(() => {
-    setDraft(toSafeString(value));
-  }, [value]);
+    if (!editing) setDraft(toSafeString(value));
+  }, [value, editing]);
 
-  const commit = () => {
-    onChange(draft);
+  useEffect(() => {
+    if (!editing) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        setEditing(false);
+        setError("");
+        return;
+      }
+      if (event.key === "Tab") {
+        const dialogElement = document.getElementById(`${fieldId}-dialog`);
+        const focusable = Array.from(dialogElement?.querySelectorAll(
+          'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+        ) || []);
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        if (event.shiftKey && (active === first || !dialogElement.contains(active))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (active === last || !dialogElement.contains(active))) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [editing, fieldId]);
+
+  const openEditor = () => {
+    setDraft(safeValue);
+    setError("");
+    setEditing(true);
+  };
+
+  const save = () => {
+    if (type === "number") {
+      const parsed = Number(draft);
+      if (draft.trim() === "" && allowEmpty) {
+        onChange("");
+        setEditing(false);
+        return;
+      }
+      if (draft.trim() === "" || !Number.isFinite(parsed) || (!decimal && !Number.isInteger(parsed))) {
+        setError(decimal ? "Informe um número válido." : "Informe um número inteiro válido.");
+        return;
+      }
+      const clamped = min !== undefined
+        ? Math.max(min, max !== undefined ? Math.min(max, parsed) : parsed)
+        : max !== undefined
+          ? Math.min(max, parsed)
+          : parsed;
+      onChange(clamped);
+    } else {
+      onChange(draft);
+    }
     setEditing(false);
   };
 
@@ -90,151 +167,155 @@ export function EditableText({
       <span
         className={`cursor-not-allowed opacity-80 ${className}`}
         title="Campo bloqueado pelo narrador"
+        aria-disabled="true"
       >
-        {safeValue || <span className="italic text-muted-foreground">{placeholder}</span>}
+        {type === "number" && <LockKeyhole size={11} aria-hidden="true" />}
+        {displayValue || <span className="italic text-muted-foreground">{placeholder}</span>}
       </span>
     );
   }
 
-  if (!editing) {
-    return (
-      <span
-        role="button"
-        tabIndex={0}
-        aria-label={`Editar ${label}: ${safeValue || placeholder}`}
-        className={`cursor-pointer rounded transition-colors duration-150 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none ${className}`}
-        onClick={() => {
-          setDraft(safeValue);
-          setEditing(true);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            setDraft(safeValue);
-            setEditing(true);
-          }
-        }}
+  const dialog = editing && typeof document !== "undefined" ? createPortal(
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      role="presentation"
+      data-lenis-prevent
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) setEditing(false);
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`${fieldId}-title`}
+        id={`${fieldId}-dialog`}
+        data-field-dialog
+        className="w-full max-w-lg rounded-2xl border border-primary/50 bg-card p-5 text-foreground shadow-2xl shadow-black/70 ring-1 ring-inset ring-primary/15"
+        data-lenis-prevent
       >
-        {safeValue || <span className="italic text-muted-foreground">{placeholder}</span>}
-      </span>
-    );
-  }
-
-  if (multiline) {
-    return (
-      <textarea
-        autoFocus
-        aria-label={label}
-        className={`w-full resize-none rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-ring/20 ${className}`}
-        value={draft}
-        rows={4}
-        onBlur={commit}
-        onChange={(event) => setDraft(event.target.value)}
-      />
-    );
-  }
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <h2 id={`${fieldId}-title`} className="font-serif text-base font-bold text-foreground">Editar {label}</h2>
+            <p className="mt-1 text-xs text-muted-foreground">A alteração só será aplicada ao confirmar.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setEditing(false)}
+            aria-label="Fechar edição"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <X size={16} />
+          </button>
+        </div>
+        <label htmlFor={`${fieldId}-input`} className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {label}
+        </label>
+        {type === "select" ? (
+          <select
+            id={`${fieldId}-input`}
+            autoFocus
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            className="min-h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          >
+            {normalizedOptions.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        ) : multiline || type === "textarea" ? (
+          <textarea
+            id={`${fieldId}-input`}
+            autoFocus
+            rows={5}
+            value={draft}
+            placeholder={placeholder === "—" ? "" : placeholder}
+            maxLength={maxLength}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) save();
+            }}
+            className="min-h-32 w-full resize-y rounded-lg border border-border bg-input-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          />
+        ) : (
+          <>
+            <input
+              id={`${fieldId}-input`}
+              autoFocus
+              type={type === "number" ? "number" : type}
+              min={min}
+              max={max}
+              step={type === "number" ? (decimal ? "any" : 1) : undefined}
+              list={suggestions.length > 0 ? `${fieldId}-suggestions` : undefined}
+              value={draft}
+              placeholder={placeholder === "—" ? "" : placeholder}
+              maxLength={maxLength}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  save();
+                }
+              }}
+              className="min-h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+            {suggestions.length > 0 && (
+              <datalist id={`${fieldId}-suggestions`}>
+                {suggestions.map((suggestion) => <option key={suggestion} value={suggestion} />)}
+              </datalist>
+            )}
+          </>
+        )}
+        {error && <p className="mt-2 text-xs text-destructive" role="alert">{error}</p>}
+        <div className="mt-5 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setEditing(false)}
+            className="min-h-10 rounded-lg border border-border px-4 text-xs font-semibold text-muted-foreground transition hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onClick={save}
+            className="flex min-h-10 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-bold text-primary-foreground transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <Check size={14} /> Salvar
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  ) : null;
 
   return (
-    <input
-      autoFocus
-      aria-label={label}
-      className={`w-full rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-ring/20 ${className}`}
-      value={draft}
-      onBlur={commit}
-      onChange={(event) => setDraft(event.target.value)}
-      onKeyDown={(event) => event.key === "Enter" && commit()}
-    />
+    <>
+      <button
+        type="button"
+        aria-label={`Editar ${label}: ${displayValue || placeholder}`}
+        title={`Editar ${label}`}
+        className={`group inline-flex min-w-0 max-w-full items-center gap-1.5 rounded text-left transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${className}`}
+        onClick={openEditor}
+      >
+        <span className={multiline ? "min-w-0 w-full whitespace-pre-wrap" : "min-w-0 truncate"}>
+          {displayValue || <span className="italic text-muted-foreground">{placeholder}</span>}
+        </span>
+        <Pencil size={12} aria-hidden="true" className="shrink-0 opacity-50 transition group-hover:opacity-100" />
+      </button>
+      {dialog}
+    </>
   );
 }
 
-export function EditableNumber({
-  value,
-  onChange,
-  className = "",
-  min,
-  max,
-  disabled = false,
-  label = "Valor numérico",
-}) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(String(value));
-  const [invalid, setInvalid] = useState(false);
+export function EditableText(props) {
+  return <EditableFieldModal {...props} type={props.multiline ? "textarea" : "text"} />;
+}
 
-  const commit = () => {
-    const parsed = Number(draft);
+export function EditableNumber(props) {
+  return <EditableFieldModal {...props} type="number" />;
+}
 
-    if (draft.trim() !== "" && Number.isInteger(parsed) && Number.isFinite(parsed)) {
-      const clamped =
-        min !== undefined
-          ? Math.max(min, max !== undefined ? Math.min(max, parsed) : parsed)
-          : max !== undefined
-            ? Math.min(max, parsed)
-            : parsed;
-
-      onChange(clamped);
-      setInvalid(false);
-    } else {
-      setDraft(String(value));
-      setInvalid(true);
-    }
-
-    setEditing(false);
-  };
-
-  if (disabled) {
-    return (
-      <span
-        className={`inline-flex items-center gap-1 cursor-not-allowed opacity-75 ${className}`}
-        title="Campo bloqueado pelo narrador (apenas o mestre pode alterar)"
-        aria-disabled="true"
-      >
-        <LockKeyhole size={11} aria-hidden="true" />
-        {value}
-      </span>
-    );
-  }
-
-  if (!editing) {
-    return (
-      <span
-        role="button"
-        tabIndex={0}
-        aria-disabled="false"
-        aria-label={`Editar ${label}: ${value}`}
-        className={`cursor-pointer rounded transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none ${className}`}
-        onClick={() => {
-          setDraft(String(value));
-          setEditing(true);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            setDraft(String(value));
-            setEditing(true);
-          }
-        }}
-      >
-        {value}
-      </span>
-    );
-  }
-
-  return (
-    <input
-      autoFocus
-      type="number"
-      min={min}
-      max={max}
-      step="1"
-      aria-label={label}
-      aria-invalid={invalid}
-      className="w-14 max-w-full rounded-md border border-primary/70 bg-black/95 px-1 py-0.5 text-center font-cinzel font-black text-amber-200 text-lg sm:text-xl outline-none focus:ring-2 focus:ring-primary font-tabular shadow-inner mx-auto block"
-      value={draft}
-      onBlur={commit}
-      onChange={(event) => setDraft(event.target.value)}
-      onKeyDown={(event) => event.key === "Enter" && commit()}
-    />
-  );
+export function EditableSelect(props) {
+  return <EditableFieldModal {...props} type="select" />;
 }
 
 export function SectionHeader({ title, icon, subtitle }) {

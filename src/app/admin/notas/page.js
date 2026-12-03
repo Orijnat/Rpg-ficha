@@ -6,16 +6,14 @@ import {
   Eye,
   EyeOff,
   FileText,
-  Lock,
   Plus,
   Search,
   Save,
   Scroll,
   Sparkles,
   Trash2,
-  Unlock,
 } from "lucide-react";
-import { Card, SectionHeader } from "../../components/ui";
+import { Card, EditableSelect, EditableText, SectionHeader } from "../../components/ui";
 import ConfirmDialog from "../../components/admin/ConfirmDialog";
 import {
   createCampaignNote,
@@ -87,7 +85,11 @@ export default function AdminNotasPage() {
 
   const handleCreateNote = async (e) => {
     e.preventDefault();
-    if (!novoConteudo.trim()) return;
+    if (!novoConteudo.trim()) {
+      setError("Informe o conteúdo da nota antes de salvar.");
+      return;
+    }
+    setError("");
     try {
       await createCampaignNote(
         selectedCampaignId,
@@ -113,6 +115,11 @@ export default function AdminNotasPage() {
   const handleUpdateNote = async (e) => {
     e.preventDefault();
     if (!editingNote) return;
+    if (!editingNote.conteudo.trim()) {
+      setError("O conteúdo da nota não pode ficar vazio.");
+      return;
+    }
+    setError("");
     try {
       await updateCampaignNote(
         editingNote.id,
@@ -245,83 +252,82 @@ export default function AdminNotasPage() {
           <SectionHeader title="Criar Registro Narrativo" icon={<FileText size={16} />} />
           <form onSubmit={handleCreateNote} className="mt-4 space-y-4">
             <div>
-              <label htmlFor="campaign-note-template" className="block text-xs font-bold uppercase text-muted-foreground">
+              <span className="block text-xs font-bold uppercase text-muted-foreground">
                 Começar com um modelo
-              </label>
-              <select
-                id="campaign-note-template"
+              </span>
+              <EditableSelect
+                label="Começar com um modelo"
                 value={noteTemplateId}
-                onChange={(e) => handleNoteTemplateChange(e.target.value)}
+                onChange={handleNoteTemplateChange}
+                options={[
+                  { value: "", label: "Nota em branco" },
+                  ...NOTE_TEMPLATES.map((template) => ({ value: template.id, label: template.label })),
+                ]}
                 className="mt-1 min-h-10 w-full rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary sm:max-w-sm"
-              >
-                <option value="">Nota em branco</option>
-                {NOTE_TEMPLATES.map((template) => (
-                  <option key={template.id} value={template.id}>{template.label}</option>
-                ))}
-              </select>
+              />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-[1.5fr_1fr_1fr]">
               <div>
-                <label htmlFor="campaign-note-title" className="block text-xs font-bold uppercase text-muted-foreground">
+                <span className="block text-xs font-bold uppercase text-muted-foreground">
                   Título da Nota
-                </label>
-                <input
-                  id="campaign-note-title"
-                  type="text"
+                </span>
+                <EditableText
+                  label="Título da Nota"
                   value={novoTitulo}
-                  onChange={(e) => setNovoTitulo(e.target.value)}
+                  onChange={setNovoTitulo}
                   placeholder="Ex.: A profecia do eclipse..."
                   className="mt-1 min-h-10 w-full rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
                 />
               </div>
 
               <div>
-                <label htmlFor="campaign-note-type" className="block text-xs font-bold uppercase text-muted-foreground">
+                <span className="block text-xs font-bold uppercase text-muted-foreground">
                   Tipo de Registro
-                </label>
-                <select
-                  id="campaign-note-type"
+                </span>
+                <EditableSelect
+                  label="Tipo de Registro"
                   value={novoTipo}
-                  onChange={(e) => setNovoTipo(e.target.value)}
+                  onChange={setNovoTipo}
+                  options={[
+                    { value: "anotacao", label: "Anotação Simples" },
+                    { value: "diario", label: "Diário de Campanha" },
+                    { value: "handout", label: "Handout (Pista / Carta)" },
+                  ]}
                   className="mt-1 min-h-10 w-full rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
-                >
-                  <option value="anotacao">Anotação Simples</option>
-                  <option value="diario">Diário de Campanha</option>
-                  <option value="handout">Handout (Pista / Carta)</option>
-                </select>
+                />
               </div>
 
               <div>
                 <label className="block text-xs font-bold uppercase text-muted-foreground">
                   Privacidade Server-Side
                 </label>
-                <button
-                  type="button"
-                  onClick={() => setNovaPrivada(!novaPrivada)}
-                  aria-label={novaPrivada ? "Nota privada; clique para tornar pública" : "Nota pública; clique para tornar privada"}
-                  className={`mt-1 flex min-h-10 w-full items-center justify-center gap-2 rounded border px-3 text-xs font-bold uppercase transition ${
+                <EditableSelect
+                  label="Privacidade da nota"
+                  value={novaPrivada ? "privada" : "publica"}
+                  onChange={(value) => setNovaPrivada(value === "privada")}
+                  options={[
+                    { value: "privada", label: "Privada (Só Mestre)" },
+                    { value: "publica", label: "Pública (Jogadores)" },
+                  ]}
+                  className={`mt-1 min-h-10 w-full justify-center rounded border px-3 text-xs font-bold uppercase transition ${
                     novaPrivada
                       ? "border-rose-500/40 bg-rose-950/30 text-rose-300"
                       : "border-emerald-500/40 bg-emerald-950/30 text-emerald-300"
                   }`}
-                >
-                  {novaPrivada ? <Lock size={13} /> : <Unlock size={13} />}
-                  <span>{novaPrivada ? "Privada (Só Mestre)" : "Pública (Jogadores)"}</span>
-                </button>
+                />
               </div>
             </div>
 
             <div>
-              <label htmlFor="campaign-note-content" className="block text-xs font-bold uppercase text-muted-foreground">
+              <span className="block text-xs font-bold uppercase text-muted-foreground">
                 Conteúdo do Texto
-              </label>
-              <textarea
-                id="campaign-note-content"
-                rows={5}
-                required
+              </span>
+              <EditableText
+                label="Conteúdo do Texto"
+                multiline
                 value={novoConteudo}
-                onChange={(e) => setNovoConteudo(e.target.value)}
+                onChange={setNovoConteudo}
                 placeholder="Escreva a pista, os segredos ou o relato..."
                 className="mt-1 w-full rounded border border-border bg-input-background p-3 text-sm text-foreground outline-none focus:border-primary"
               />
@@ -413,33 +419,30 @@ export default function AdminNotasPage() {
 
                   {isEditing ? (
                     <form onSubmit={handleUpdateNote} className="mt-3 space-y-3">
-                      <input
-                        type="text"
+                      <EditableText
+                        label="Título da nota"
                         value={editingNote.titulo}
-                        onChange={(e) =>
-                          setEditingNote({ ...editingNote, titulo: e.target.value })
-                        }
+                        onChange={(value) => setEditingNote({ ...editingNote, titulo: value })}
                         className="w-full rounded border border-border bg-input-background px-2 py-1 text-xs text-foreground outline-none focus:border-primary"
                       />
-                      <textarea
-                        rows={4}
+                      <EditableText
+                        label="Conteúdo da nota"
+                        multiline
                         value={editingNote.conteudo}
-                        onChange={(e) =>
-                          setEditingNote({ ...editingNote, conteudo: e.target.value })
-                        }
+                        onChange={(value) => setEditingNote({ ...editingNote, conteudo: value })}
                         className="w-full rounded border border-border bg-input-background p-2 text-xs text-foreground outline-none focus:border-primary"
                       />
                       <div className="flex items-center justify-between">
-                        <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <input
-                            type="checkbox"
-                            checked={editingNote.privada}
-                            onChange={(e) =>
-                              setEditingNote({ ...editingNote, privada: e.target.checked })
-                            }
-                          />
-                          <span>Privada para o mestre</span>
-                        </label>
+                        <EditableSelect
+                          label="Privacidade da nota"
+                          value={editingNote.privada ? "privada" : "publica"}
+                          onChange={(value) => setEditingNote({ ...editingNote, privada: value === "privada" })}
+                          options={[
+                            { value: "privada", label: "Privada para o mestre" },
+                            { value: "publica", label: "Visível aos jogadores" },
+                          ]}
+                          className="rounded border border-border bg-input-background px-2 py-1 text-xs text-foreground"
+                        />
                         <div className="flex gap-2">
                           <button
                             type="button"

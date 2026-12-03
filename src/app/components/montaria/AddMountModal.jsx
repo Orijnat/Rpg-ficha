@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Footprints, X } from "lucide-react";
 import { useStableCallback } from "../../../hooks/useStableCallback";
+import { EditableNumber, EditableText } from "../ui";
 
 const inputClass =
   "h-9 w-full rounded-lg border border-[#4a3d2a]/60 bg-[#0f0d0a]/60 px-3 text-xs text-[#f1e7d2] outline-none placeholder:text-[#6b5a3e]/60 focus:border-[var(--theme-accent)]/60";
@@ -38,11 +39,10 @@ function AddMountDialog({ onClose, onAdd }) {
   const [hpMaxTouched, setHpMaxTouched] = useState(false);
   const [notes, setNotes] = useState("");
   const dialogRef = useRef(null);
-  const nameRef = useRef(null);
   const stableOnClose = useStableCallback(onClose);
 
   useEffect(() => {
-    nameRef.current?.focus();
+    dialogRef.current?.querySelector('button[aria-label="Fechar"]')?.focus();
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         event.stopPropagation();
@@ -117,76 +117,68 @@ function AddMountDialog({ onClose, onAdd }) {
 
         {/* Corpo */}
         <div data-lenis-prevent className="flex-1 overflow-y-auto px-5 py-4">
-          <label className={labelClass}>
-            Nome da montaria *
-            <input
-              ref={nameRef}
-              type="text"
+          <div className={labelClass}>
+            <span>Nome da montaria *</span>
+            <EditableText
+              label="Nome da montaria"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={setName}
               placeholder="Ex.: Fantasma Negro, Alce Real..."
               maxLength={80}
-              required
               className={inputClass}
             />
-          </label>
+          </div>
 
-          <label className={`mt-3 ${labelClass}`}>
-            Espécie
-            <input
-              type="text"
-              list="mount-species-suggestions"
+          <div className={`mt-3 ${labelClass}`}>
+            <span>Espécie</span>
+            <EditableText
+              label="Espécie da montaria"
               value={species}
-              onChange={(e) => setSpecies(e.target.value)}
+              onChange={setSpecies}
               placeholder="Ex.: Corcel negro, lobo cinzento..."
               maxLength={80}
+              suggestions={ESPECIE_SUGESTOES}
               className={inputClass}
             />
-            <datalist id="mount-species-suggestions">
-              {ESPECIE_SUGESTOES.map((entry) => (
-                <option key={entry} value={entry} />
-              ))}
-            </datalist>
-          </label>
+          </div>
 
           <div className="mt-3 grid grid-cols-2 gap-3">
-            <label className={labelClass}>
-              PV máximo
-              <input
-                type="number"
-                inputMode="numeric"
+            <div className={labelClass}>
+              <span>PV máximo</span>
+              <EditableNumber
+                label="PV máximo da montaria"
                 min={1}
                 max={999}
                 value={hpMax}
-                onChange={(e) => handleMaxChange(e.target.value)}
+                onChange={handleMaxChange}
                 className={`${inputClass} font-mono text-center`}
               />
-            </label>
-            <label className={labelClass}>
-              PV atual
-              <input
-                type="number"
-                inputMode="numeric"
+            </div>
+            <div className={labelClass}>
+              <span>PV atual</span>
+              <EditableNumber
+                label="PV atual da montaria"
                 min={0}
                 max={Math.max(1, Number(hpMax) || 1)}
                 value={hp}
-                onChange={(e) => setHp(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+                onChange={(value) => setHp(Math.max(0, Math.floor(Number(value) || 0)))}
                 className={`${inputClass} font-mono text-center`}
               />
-            </label>
+            </div>
           </div>
 
-          <label className={`mt-3 ${labelClass}`}>
-            Anotações
-            <textarea
+          <div className={`mt-3 ${labelClass}`}>
+            <span>Anotações</span>
+            <EditableText
+              label="Anotações da montaria"
+              multiline
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={setNotes}
               placeholder="Sela, temperamento, cicatrizes, onde foi obtida..."
               maxLength={500}
-              rows={3}
               className="w-full resize-none rounded-lg border border-[#4a3d2a]/60 bg-[#0f0d0a]/60 px-3 py-2 text-xs text-[#f1e7d2] outline-none placeholder:text-[#6b5a3e]/60 focus:border-[var(--theme-accent)]/60"
             />
-          </label>
+          </div>
         </div>
 
         {/* Rodapé */}

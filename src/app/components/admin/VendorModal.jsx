@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Store, UserCheck, X } from "lucide-react";
 import { REGIOES_CANONICAS } from "../../../lib/market";
+import { EditableFieldModal, EditableSelect, EditableText } from "../ui";
 
 export default function VendorModal({
   isOpen,
@@ -107,28 +108,27 @@ export default function VendorModal({
         )}
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          <label className="block text-xs font-semibold text-muted-foreground">
-            Nome do Vendedor ou da Tenda *
-            <input
-              type="text"
-              required
+          <div className="block text-xs font-semibold text-muted-foreground">
+            <span>Nome do Vendedor ou da Tenda *</span>
+            <EditableText
+              label="Nome do vendedor ou da tenda"
               value={formData.nome}
-              onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
+              onChange={(value) => setFormData({ ...formData, nome: value })}
               placeholder="Ex: Madame Isolde, Boticária"
               className="mt-1 min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
             />
-          </label>
+          </div>
 
-          <label className="block text-xs font-semibold text-muted-foreground">
-            Título / Ocupação
-            <input
-              type="text"
+          <div className="block text-xs font-semibold text-muted-foreground">
+            <span>Título / Ocupação</span>
+            <EditableText
+              label="Título ou ocupação"
               value={formData.titulo}
-              onChange={(e) => setFormData({ ...formData, titulo: e.target.value })}
+              onChange={(value) => setFormData({ ...formData, titulo: value })}
               placeholder="Ex: Armeiro Anão da Guarda Real"
               className="mt-1 min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
             />
-          </label>
+          </div>
 
           <div>
             <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground mb-1">
@@ -142,50 +142,46 @@ export default function VendorModal({
               </button>
             </div>
             {isCustomRegion ? (
-              <input
+              <EditableFieldModal
                 type="text"
-                required
+                label="Região personalizada"
                 value={customRegion}
-                onChange={(e) => setCustomRegion(e.target.value)}
+                onChange={setCustomRegion}
                 placeholder="Nome da região..."
                 className="min-h-10 w-full rounded-lg border border-primary/50 bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
               />
             ) : (
-              <select
+              <EditableSelect
+                label="Região de atuação"
                 value={formData.regiao}
-                onChange={(e) => setFormData({ ...formData, regiao: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, regiao: value })}
+                options={availableRegions}
                 className="min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
-              >
-                {availableRegions.map((reg) => (
-                  <option key={reg} value={reg}>
-                    {reg}
-                  </option>
-                ))}
-              </select>
+              />
             )}
           </div>
 
-          <label className="block text-xs font-semibold text-muted-foreground">
-            Especialidade / Tipo de Comércio
-            <input
-              type="text"
+          <div className="block text-xs font-semibold text-muted-foreground">
+            <span>Especialidade / Tipo de Comércio</span>
+            <EditableText
+              label="Especialidade ou tipo de comércio"
               value={formData.especialidade}
-              onChange={(e) => setFormData({ ...formData, especialidade: e.target.value })}
+              onChange={(value) => setFormData({ ...formData, especialidade: value })}
               placeholder="Ex: Armas & Lâminas Exóticas, Poções, Grimórios..."
               className="mt-1 min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
             />
-          </label>
+          </div>
 
-          <label className="block text-xs font-semibold text-muted-foreground">
-            Citação / Frase de Recepção
-            <input
-              type="text"
+          <div className="block text-xs font-semibold text-muted-foreground">
+            <span>Citação / Frase de Recepção</span>
+            <EditableText
+              label="Citação de recepção"
               value={formData.humor}
-              onChange={(e) => setFormData({ ...formData, humor: e.target.value })}
+              onChange={(value) => setFormData({ ...formData, humor: value })}
               placeholder="Ex: 'O melhor aço ao norte da Capital!'"
               className="mt-1 min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
             />
-          </label>
+          </div>
 
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-3 border-t border-border">
             <button

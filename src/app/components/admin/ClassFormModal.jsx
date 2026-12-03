@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { X, BookOpen, Crown, Plus, Trash2, Save, ChevronDown, ChevronUp } from "lucide-react";
 import { CLASS_ABILITY_ATTRS } from "../../../lib/classes";
+import { EditableNumber, EditableSelect, EditableText } from "../ui";
 
 const HIT_DICE = ["1d4", "1d6", "1d8", "1d10", "1d12", "1d20"];
 const TIPOS = [
@@ -161,42 +162,30 @@ export default function ClassFormModal({ isOpen, classe = null, onClose, onSave 
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label className="sm:col-span-2 flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-            Nome da Classe *
-            <input value={form.nome} onChange={(e) => set({ nome: e.target.value })} placeholder="Ex.: Cavaleiro do Eclipse" className={inputClass} autoFocus />
-          </label>
-          <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-            Dado de Vida
-            <select value={form.dadoDeVida} onChange={(e) => set({ dadoDeVida: e.target.value })} className={inputClass}>
-              {HIT_DICE.map((die) => (
-                <option key={die} value={die}>{die}</option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-            Ordem no catálogo
-            <input type="number" min={0} max={10000} value={form.ordem} onChange={(e) => set({ ordem: e.target.value })} className={inputClass} />
-          </label>
-          <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-            Atributo Primário
-            <select value={form.atributoPrimario} onChange={(e) => set({ atributoPrimario: e.target.value })} className={inputClass}>
-              {CLASS_ABILITY_ATTRS.map((attr) => (
-                <option key={attr} value={attr}>{attr}</option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-            Atributo Secundário
-            <select value={form.atributoSecundario} onChange={(e) => set({ atributoSecundario: e.target.value })} className={inputClass}>
-              {CLASS_ABILITY_ATTRS.map((attr) => (
-                <option key={attr} value={attr}>{attr}</option>
-              ))}
-            </select>
-          </label>
-          <label className="sm:col-span-2 flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-            Descrição / flavor
-            <textarea value={form.descricao} onChange={(e) => set({ descricao: e.target.value })} rows={2} placeholder="O que esta classe representa na mesa?" className="w-full resize-none rounded-lg border border-zinc-800 bg-zinc-950 p-2.5 text-xs leading-snug text-zinc-100 outline-none focus:border-amber-500/60 placeholder:text-zinc-600" />
-          </label>
+          <div className="sm:col-span-2 flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+            <span>Nome da Classe *</span>
+            <EditableText label="Nome da classe" value={form.nome} onChange={(value) => set({ nome: value })} placeholder="Ex.: Cavaleiro do Eclipse" className={inputClass} />
+          </div>
+          <div className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+            <span>Dado de Vida</span>
+            <EditableSelect label="Dado de vida" value={form.dadoDeVida} onChange={(value) => set({ dadoDeVida: value })} options={HIT_DICE} className={inputClass} />
+          </div>
+          <div className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+            <span>Ordem no catálogo</span>
+            <EditableNumber label="Ordem no catálogo" min={0} max={10000} value={form.ordem} onChange={(value) => set({ ordem: value })} className={inputClass} />
+          </div>
+          <div className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+            <span>Atributo Primário</span>
+            <EditableSelect label="Atributo primário" value={form.atributoPrimario} onChange={(value) => set({ atributoPrimario: value })} options={CLASS_ABILITY_ATTRS} className={inputClass} />
+          </div>
+          <div className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+            <span>Atributo Secundário</span>
+            <EditableSelect label="Atributo secundário" value={form.atributoSecundario} onChange={(value) => set({ atributoSecundario: value })} options={CLASS_ABILITY_ATTRS} className={inputClass} />
+          </div>
+          <div className="sm:col-span-2 flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+            <span>Descrição / flavor</span>
+            <EditableText label="Descrição da classe" multiline value={form.descricao} onChange={(value) => set({ descricao: value })} placeholder="O que esta classe representa na mesa?" className="w-full resize-none rounded-lg border border-zinc-800 bg-zinc-950 p-2.5 text-xs leading-snug text-zinc-100 outline-none focus:border-amber-500/60 placeholder:text-zinc-600" />
+          </div>
         </div>
 
         {/* Editor de Habilidades de Nível */}
@@ -222,26 +211,28 @@ export default function ClassFormModal({ isOpen, classe = null, onClose, onSave 
                 return (
                   <li key={ability.key} className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-2.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        type="number"
+                      <EditableNumber
+                        label={`Nível da habilidade ${ability.nome || "nova"}`}
                         min={1}
                         max={20}
                         value={ability.nivel}
-                        onChange={(e) => setAbility(ability.key, { nivel: e.target.value })}
-                        aria-label="Nível"
+                        onChange={(value) => setAbility(ability.key, { nivel: value })}
                         className="h-9 w-16 rounded-lg border border-zinc-800 bg-zinc-950 text-center font-mono text-sm font-bold text-amber-300 outline-none focus:border-amber-500/60"
                       />
-                      <input
+                      <EditableText
+                        label={`Nome da habilidade ${ability.nivel}`}
                         value={ability.nome}
-                        onChange={(e) => setAbility(ability.key, { nome: e.target.value })}
+                        onChange={(value) => setAbility(ability.key, { nome: value })}
                         placeholder="Nome da habilidade"
                         className={`${inputClass} min-w-0 flex-1`}
                       />
-                      <select value={ability.tipo} onChange={(e) => setAbility(ability.key, { tipo: e.target.value })} className="h-9 rounded-lg border border-zinc-800 bg-zinc-950 px-2 text-[11px] text-zinc-200 outline-none focus:border-amber-500/60">
-                        {TIPOS.map((tipo) => (
-                          <option key={tipo.id} value={tipo.id}>{tipo.nome}</option>
-                        ))}
-                      </select>
+                      <EditableSelect
+                        label={`Tipo da habilidade ${ability.nome || ability.nivel}`}
+                        value={ability.tipo}
+                        onChange={(value) => setAbility(ability.key, { tipo: value })}
+                        options={TIPOS.map((tipo) => ({ value: tipo.id, label: tipo.nome }))}
+                        className="h-9 rounded-lg border border-zinc-800 bg-zinc-950 px-2 text-[11px] text-zinc-200 outline-none focus:border-amber-500/60"
+                      />
                       <button type="button" onClick={() => setExpanded((current) => ({ ...current, [ability.key]: !isOpen }))} aria-label={isOpen ? "Ocultar detalhes" : "Mostrar detalhes"} className="rounded-lg p-2 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200">
                         {isOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                       </button>
@@ -251,16 +242,12 @@ export default function ClassFormModal({ isOpen, classe = null, onClose, onSave 
                     </div>
                     {isOpen && (
                       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                        <input value={ability.custo} onChange={(e) => setAbility(ability.key, { custo: e.target.value })} placeholder="Custo (ex.: 2 PE)" className={inputClass} />
-                        <select value={ability.atributo} onChange={(e) => setAbility(ability.key, { atributo: e.target.value })} className={inputClass}>
-                          {CLASS_ABILITY_ATTRS.map((attr) => (
-                            <option key={attr} value={attr}>{attr}</option>
-                          ))}
-                        </select>
-                        <input value={ability.formula} onChange={(e) => setAbility(ability.key, { formula: e.target.value })} placeholder="Fórmula (ex.: 1d8+2)" className={inputClass} />
-                        <input value={ability.danoTipo} onChange={(e) => setAbility(ability.key, { danoTipo: e.target.value })} placeholder="Tipo de dano" className={inputClass} />
-                        <input value={ability.alcance} onChange={(e) => setAbility(ability.key, { alcance: e.target.value })} placeholder="Alcance" className={`${inputClass} col-span-2 sm:col-span-1`} />
-                        <textarea value={ability.descricao} onChange={(e) => setAbility(ability.key, { descricao: e.target.value })} rows={2} placeholder="Descrição / efeito" className="col-span-2 resize-none rounded-lg border border-zinc-800 bg-zinc-950 p-2.5 text-[11px] text-zinc-100 outline-none focus:border-amber-500/60 placeholder:text-zinc-600 sm:col-span-3" />
+                        <EditableText label={`Custo da habilidade ${ability.nome || ability.nivel}`} value={ability.custo} onChange={(value) => setAbility(ability.key, { custo: value })} placeholder="Custo (ex.: 2 PE)" className={inputClass} />
+                        <EditableSelect label={`Atributo da habilidade ${ability.nome || ability.nivel}`} value={ability.atributo} onChange={(value) => setAbility(ability.key, { atributo: value })} options={CLASS_ABILITY_ATTRS} className={inputClass} />
+                        <EditableText label={`Fórmula da habilidade ${ability.nome || ability.nivel}`} value={ability.formula} onChange={(value) => setAbility(ability.key, { formula: value })} placeholder="Fórmula (ex.: 1d8+2)" className={inputClass} />
+                        <EditableText label={`Tipo de dano da habilidade ${ability.nome || ability.nivel}`} value={ability.danoTipo} onChange={(value) => setAbility(ability.key, { danoTipo: value })} placeholder="Tipo de dano" className={inputClass} />
+                        <EditableText label={`Alcance da habilidade ${ability.nome || ability.nivel}`} value={ability.alcance} onChange={(value) => setAbility(ability.key, { alcance: value })} placeholder="Alcance" className={`${inputClass} col-span-2 sm:col-span-1`} />
+                        <EditableText label={`Descrição da habilidade ${ability.nome || ability.nivel}`} multiline value={ability.descricao} onChange={(value) => setAbility(ability.key, { descricao: value })} placeholder="Descrição / efeito" className="col-span-2 resize-none rounded-lg border border-zinc-800 bg-zinc-950 p-2.5 text-[11px] text-zinc-100 outline-none focus:border-amber-500/60 placeholder:text-zinc-600 sm:col-span-3" />
                       </div>
                     )}
                   </li>

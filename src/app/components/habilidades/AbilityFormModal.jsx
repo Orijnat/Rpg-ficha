@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { X, Sparkles, Flame, Shield, Zap, Sword, Save, Send, AlertCircle, Crown, CheckCircle2 } from "lucide-react";
-import { TIPOS_HABILIDADE, STATUS_APROVACAO, getGrauTreinamento } from "../../../lib/abilities";
+import { X, Sparkles, Save, Send, AlertCircle, Crown } from "lucide-react";
+import { getGrauTreinamento } from "../../../lib/abilities";
+import { EditableNumber, EditableSelect, EditableText } from "../ui";
 
 export function AbilityFormModal({
   isOpen,
@@ -141,63 +142,39 @@ export function AbilityFormModal({
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           {/* Categoria: Criada pelo Jogador OU Habilidade de Nível */}
           <div className="space-y-1.5">
-            <label className="font-semibold uppercase tracking-wider text-zinc-300">
-              Tipo / Categoria
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setFormData({ ...formData, category: "criada" })}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border p-2 text-xs font-bold transition ${
-                  formData.category === "criada"
-                    ? "border-purple-500/60 bg-purple-950/50 text-purple-300 shadow-sm"
-                    : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:text-zinc-200"
-                }`}
-              >
-                <Sword size={13} />
-                <span>Criada pelo Jogador</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setFormData({ ...formData, category: "nivel" })}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border p-2 text-xs font-bold transition ${
-                  formData.category === "nivel"
-                    ? "border-amber-500/60 bg-amber-950/50 text-amber-300 shadow-sm"
-                    : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:text-zinc-200"
-                }`}
-              >
-                <Sparkles size={13} />
-                <span>Habilidade de Nível</span>
-              </button>
-            </div>
+            <label className="font-semibold uppercase tracking-wider text-zinc-300">Tipo / Categoria</label>
+            <EditableSelect
+              label="Tipo ou categoria da habilidade"
+              value={formData.category}
+              onChange={(value) => setFormData({ ...formData, category: value })}
+              options={[
+                { value: "criada", label: "Criada pelo Jogador" },
+                { value: "nivel", label: "Habilidade de Nível" },
+              ]}
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-xs font-bold text-zinc-100"
+            />
           </div>
 
           {/* Nome e Nível */}
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2 space-y-1">
-              <label className="font-semibold uppercase tracking-wider text-zinc-300">
-                Nome da Habilidade *
-              </label>
-              <input
-                type="text"
-                required
+              <label className="font-semibold uppercase tracking-wider text-zinc-300">Nome da Habilidade *</label>
+              <EditableText
+                label="Nome da habilidade"
                 value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, name: value })}
                 placeholder="Ex: Golpe Flamejante"
                 className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-zinc-100 placeholder:text-zinc-600 focus:border-primary focus:outline-none"
               />
             </div>
             <div className="space-y-1">
-              <label className="font-semibold uppercase tracking-wider text-zinc-300">
-                Nível Mínimo
-              </label>
-              <input
-                type="number"
+              <label className="font-semibold uppercase tracking-wider text-zinc-300">Nível Mínimo</label>
+              <EditableNumber
+                label="Nível mínimo"
                 min={1}
                 max={20}
                 value={formData.reqLevel}
-                onChange={(e) => setFormData({ ...formData, reqLevel: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, reqLevel: value })}
                 className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2 font-mono text-zinc-100 focus:border-primary focus:outline-none"
               />
             </div>
@@ -206,62 +183,58 @@ export function AbilityFormModal({
           {/* Tipo e Atributo Chave */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="font-semibold uppercase tracking-wider text-zinc-300">
-                Tipo de Habilidade
-              </label>
-              <select
+              <label className="font-semibold uppercase tracking-wider text-zinc-300">Tipo de Habilidade</label>
+              <EditableSelect
+                label="Tipo de habilidade"
                 value={formData.type}
-                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, type: value })}
+                options={[
+                  { value: "ativa", label: "Ação Ativa" },
+                  { value: "magia", label: "Sinal / Magia" },
+                  { value: "passiva", label: "Passiva" },
+                  { value: "reacao", label: "Reação" },
+                ]}
                 className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-zinc-100 focus:border-primary focus:outline-none"
-              >
-                <option value="ativa">Ação Ativa</option>
-                <option value="magia">Sinal / Magia</option>
-                <option value="passiva">Passiva</option>
-                <option value="reacao">Reação</option>
-              </select>
+              />
             </div>
             <div className="space-y-1">
-              <label className="font-semibold uppercase tracking-wider text-zinc-300">
-                Atributo Vinculado
-              </label>
-              <select
+              <label className="font-semibold uppercase tracking-wider text-zinc-300">Atributo Vinculado</label>
+              <EditableSelect
+                label="Atributo vinculado"
                 value={formData.attr}
-                onChange={(e) => setFormData({ ...formData, attr: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, attr: value })}
+                options={[
+                  { value: "FOR", label: "FOR (Força)" },
+                  { value: "DES", label: "DES (Destreza)" },
+                  { value: "CON", label: "CON (Constituição)" },
+                  { value: "SAB", label: "SAB (Sabedoria)" },
+                  { value: "ESP", label: "ESP (Espírito)" },
+                  { value: "CAR", label: "CAR (Carisma)" },
+                  { value: "INT", label: "INT (Inteligência)" },
+                ]}
                 className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-zinc-100 focus:border-primary focus:outline-none"
-              >
-                <option value="FOR">FOR (Força)</option>
-                <option value="DES">DES (Destreza)</option>
-                <option value="CON">CON (Constituição)</option>
-                <option value="SAB">SAB (Sabedoria)</option>
-                <option value="ESP">ESP (Espírito)</option>
-                <option value="CAR">CAR (Carisma)</option>
-                <option value="INT">INT (Inteligência)</option>
-              </select>
+              />
             </div>
           </div>
 
           {/* Custo de PE / Ação e Fórmula de Dados */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="font-semibold uppercase tracking-wider text-zinc-300">
-                Custo de Ativação
-              </label>
-              <input
-                type="text"
+              <label className="font-semibold uppercase tracking-wider text-zinc-300">Custo de Ativação</label>
+              <EditableText
+                label="Custo de ativação"
                 value={formData.cost}
-                onChange={(e) => setFormData({ ...formData, cost: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, cost: value })}
                 placeholder="Ex: 2 PE, 1 Ação, Passiva"
                 className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-zinc-100 placeholder:text-zinc-600 focus:border-primary focus:outline-none"
               />
             </div>
             <div className="space-y-1">
-              <label className="font-semibold uppercase tracking-wider text-zinc-300">
-                Fórmula de Rolagem (Opcional)
-              </label>
-              <input
-                type="text"
+              <label className="font-semibold uppercase tracking-wider text-zinc-300">Fórmula de Rolagem (Opcional)</label>
+              <EditableText
+                label="Fórmula de rolagem"
                 value={formData.rollFormula}
-                onChange={(e) => setFormData({ ...formData, rollFormula: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, rollFormula: value })}
                 placeholder="Ex: 2d6+3 ou 1d10"
                 className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2 font-mono text-zinc-100 placeholder:text-zinc-600 focus:border-primary focus:outline-none"
               />
@@ -271,25 +244,21 @@ export function AbilityFormModal({
           {/* Tipo de Dano/Efeito e Alcance */}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="font-semibold uppercase tracking-wider text-zinc-300">
-                Elemento / Tipo de Efeito
-              </label>
-              <input
-                type="text"
+              <label className="font-semibold uppercase tracking-wider text-zinc-300">Elemento / Tipo de Efeito</label>
+              <EditableText
+                label="Elemento ou tipo de efeito"
                 value={formData.damageType}
-                onChange={(e) => setFormData({ ...formData, damageType: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, damageType: value })}
                 placeholder="Ex: Fogo, Cortante, Defesa Arcana"
                 className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-zinc-100 placeholder:text-zinc-600 focus:border-primary focus:outline-none"
               />
             </div>
             <div className="space-y-1">
-              <label className="font-semibold uppercase tracking-wider text-zinc-300">
-                Alcance / Área
-              </label>
-              <input
-                type="text"
+              <label className="font-semibold uppercase tracking-wider text-zinc-300">Alcance / Área</label>
+              <EditableText
+                label="Alcance ou área"
                 value={formData.range}
-                onChange={(e) => setFormData({ ...formData, range: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, range: value })}
                 placeholder="Ex: Corpo a corpo, 10 metros, Cone"
                 className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-zinc-100 placeholder:text-zinc-600 focus:border-primary focus:outline-none"
               />
@@ -298,13 +267,12 @@ export function AbilityFormModal({
 
           {/* Descrição Detalhada */}
           <div className="space-y-1">
-            <label className="font-semibold uppercase tracking-wider text-zinc-300">
-              Descrição do Efeito
-            </label>
-            <textarea
-              rows={3}
+            <label className="font-semibold uppercase tracking-wider text-zinc-300">Descrição do Efeito</label>
+            <EditableText
+              label="Descrição do efeito"
+              multiline
               value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              onChange={(value) => setFormData({ ...formData, description: value })}
               placeholder="Descreva detalhadamente o efeito narrativo, condições aplicadas e mecânicas da habilidade..."
               className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-zinc-100 placeholder:text-zinc-600 focus:border-primary focus:outline-none"
             />
@@ -320,28 +288,26 @@ export function AbilityFormModal({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-semibold uppercase tracking-wider text-zinc-300">
-                    Status de Aprovação
-                  </label>
-                  <select
+                  <label className="font-semibold uppercase tracking-wider text-zinc-300">Status de Aprovação</label>
+                  <EditableSelect
+                    label="Status de aprovação"
                     value={formData.approvalStatus}
-                    onChange={(e) => setFormData({ ...formData, approvalStatus: e.target.value })}
+                    onChange={(value) => setFormData({ ...formData, approvalStatus: value })}
+                    options={[
+                      { value: "aprovada", label: "✅ Aprovada para Uso" },
+                      { value: "pendente", label: "⏳ Pendente de Avaliação" },
+                      { value: "rejeitada", label: "❌ Rejeitada" },
+                    ]}
                     className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-zinc-100 focus:border-primary focus:outline-none font-bold"
-                  >
-                    <option value="aprovada">✅ Aprovada para Uso</option>
-                    <option value="pendente">⏳ Pendente de Avaliação</option>
-                    <option value="rejeitada">❌ Rejeitada</option>
-                  </select>
+                  />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-semibold uppercase tracking-wider text-zinc-300">
-                    Parecer / Justificativa para o Jogador
-                  </label>
-                  <input
-                    type="text"
+                  <label className="font-semibold uppercase tracking-wider text-zinc-300">Parecer / Justificativa para o Jogador</label>
+                  <EditableText
+                    label="Parecer do mestre"
                     value={formData.masterFeedback}
-                    onChange={(e) => setFormData({ ...formData, masterFeedback: e.target.value })}
+                    onChange={(value) => setFormData({ ...formData, masterFeedback: value })}
                     placeholder="Ex: Aprovada com custo ajustado para 2 PE."
                     className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-zinc-100 placeholder:text-zinc-500 focus:border-primary focus:outline-none"
                   />
@@ -352,15 +318,13 @@ export function AbilityFormModal({
 
           {/* Horas de Treinamento Inicial */}
           <div className="space-y-1">
-            <label className="font-semibold uppercase tracking-wider text-zinc-300">
-              Horas de Treino Investidas (0 a 100)
-            </label>
-            <input
-              type="number"
+            <label className="font-semibold uppercase tracking-wider text-zinc-300">Horas de Treino Investidas (0 a 100)</label>
+            <EditableNumber
+              label="Horas de treino investidas"
               min={0}
               max={100}
               value={formData.trainingHours}
-              onChange={(e) => setFormData({ ...formData, trainingHours: e.target.value })}
+              onChange={(value) => setFormData({ ...formData, trainingHours: value })}
               className="w-full rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2 font-mono text-zinc-100 focus:border-primary focus:outline-none"
             />
           </div>

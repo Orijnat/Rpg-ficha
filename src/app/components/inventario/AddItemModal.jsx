@@ -5,6 +5,7 @@ import { Package, X, Plus } from "lucide-react";
 import { USE_KINDS } from "../../../lib/items";
 import { CATEGORIAS_ITEM, MOEDAS, RARIDADES } from "../../../lib/market";
 import { useStableCallback } from "../../../hooks/useStableCallback";
+import { EditableFieldModal, EditableNumber, EditableSelect, EditableText } from "../ui";
 
 const inputClass =
   "h-9 w-full rounded-lg border border-[#4a3d2a]/60 bg-[#0f0d0a]/60 px-3 text-xs text-[#f1e7d2] outline-none placeholder:text-[#6b5a3e]/60 focus:border-[var(--theme-accent)]/60";
@@ -39,11 +40,10 @@ function AddItemDialog({ onClose, onAdd }) {
   const [duracao, setDuracao] = useState("");
   const [unidade, setUnidade] = useState("rodadas");
   const dialogRef = useRef(null);
-  const nameRef = useRef(null);
   const stableOnClose = useStableCallback(onClose);
 
   useEffect(() => {
-    nameRef.current?.focus();
+    dialogRef.current?.querySelector('button[aria-label="Fechar"]')?.focus();
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         event.stopPropagation();
@@ -137,53 +137,52 @@ function AddItemDialog({ onClose, onAdd }) {
 
         {/* Corpo */}
         <div data-lenis-prevent className="flex-1 overflow-y-auto px-5 py-4">
-          <label className={labelClass}>
-            Nome do item *
-            <input
-              ref={nameRef}
-              type="text"
+          <div className={labelClass}>
+            <span>Nome do item *</span>
+            <EditableText
+              label="Nome do item"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={setName}
               placeholder="Ex.: Espada Longa, Poção de Cura 2d4+2…"
               maxLength={120}
-              required
               className={inputClass}
             />
-          </label>
+          </div>
 
-          <label className={`mt-3 ${labelClass}`}>
-            Descrição
-            <textarea
+          <div className={`mt-3 ${labelClass}`}>
+            <span>Descrição</span>
+            <EditableText
+              label="Descrição do item"
+              multiline
               value={descricao}
-              onChange={(e) => setDescricao(e.target.value)}
+              onChange={setDescricao}
               placeholder="Aparência, história, propriedades especiais…"
               maxLength={500}
-              rows={2}
               className="w-full resize-none rounded-lg border border-[#4a3d2a]/60 bg-[#0f0d0a]/60 px-3 py-2 text-xs text-[#f1e7d2] outline-none placeholder:text-[#6b5a3e]/60 focus:border-[var(--theme-accent)]/60"
             />
-          </label>
+          </div>
 
           <div className="mt-3 grid grid-cols-2 gap-3">
-            <label className={labelClass}>
-              Categoria
-              <select value={categoria} onChange={(e) => setCategoria(e.target.value)} className={inputClass}>
-                {CATEGORIAS_ITEM.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={labelClass}>
-              Raridade
-              <select value={raridade} onChange={(e) => setRaridade(e.target.value)} className={inputClass}>
-                {RARIDADES.map((entry) => (
-                  <option key={entry.id} value={entry.id}>
-                    {entry.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className={labelClass}>
+              <span>Categoria</span>
+              <EditableSelect
+                label="Categoria do item"
+                value={categoria}
+                onChange={setCategoria}
+                options={CATEGORIAS_ITEM}
+                className={inputClass}
+              />
+            </div>
+            <div className={labelClass}>
+              <span>Raridade</span>
+              <EditableSelect
+                label="Raridade do item"
+                value={raridade}
+                onChange={setRaridade}
+                options={RARIDADES.map((entry) => ({ value: entry.id, label: entry.label }))}
+                className={inputClass}
+              />
+            </div>
           </div>
           <p className="mt-1.5">
             <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${rarity.color}`}>
@@ -192,159 +191,174 @@ function AddItemDialog({ onClose, onAdd }) {
           </p>
 
           <div className="mt-3 grid grid-cols-2 gap-3">
-            <label className={labelClass}>
-              Quantidade
-              <input
-                type="number"
+            <div className={labelClass}>
+              <span>Quantidade</span>
+              <EditableNumber
+                label="Quantidade"
                 min={0}
                 max={9999}
                 value={qty}
-                onChange={(e) => setQty(e.target.value)}
+                onChange={setQty}
                 className={inputClass}
               />
-            </label>
-            <label className={labelClass}>
-              Peso por unidade
-              <input
+            </div>
+            <div className={labelClass}>
+              <span>Peso por unidade</span>
+              <EditableFieldModal
                 type="number"
+                decimal
+                label="Peso por unidade"
                 min={0}
                 max={9999}
-                step="0.1"
                 value={weight}
-                onChange={(e) => setWeight(e.target.value)}
+                onChange={setWeight}
                 className={inputClass}
               />
-            </label>
+            </div>
           </div>
 
           <div className="mt-3 grid grid-cols-5 gap-3">
-            <label className={`col-span-3 ${labelClass}`}>
-              Preço (opcional)
-              <input
-                type="number"
+            <div className={`col-span-3 ${labelClass}`}>
+              <span>Preço (opcional)</span>
+              <EditableNumber
+                label="Preço do item"
                 min={0}
                 max={99999999}
                 value={preco}
-                onChange={(e) => setPreco(e.target.value)}
+                onChange={setPreco}
+                allowEmpty
                 placeholder="—"
                 className={inputClass}
               />
-            </label>
-            <label className={`col-span-2 ${labelClass}`}>
-              Moeda
-              <select value={moeda} onChange={(e) => setMoeda(e.target.value)} className={inputClass}>
-                {MOEDAS.map((entry) => (
-                  <option key={entry.id} value={entry.id}>
-                    {entry.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            </div>
+            <div className={`col-span-2 ${labelClass}`}>
+              <span>Moeda</span>
+              <EditableSelect
+                label="Moeda do item"
+                value={moeda}
+                onChange={setMoeda}
+                options={MOEDAS.map((entry) => ({ value: entry.id, label: entry.label }))}
+                className={inputClass}
+              />
+            </div>
           </div>
 
-          <label className={`mt-3 ${labelClass}`}>
-            Perfil de uso (opcional)
-            <select value={kind} onChange={(e) => setKind(e.target.value)} className={inputClass}>
-              <option value="">Sem perfil — item comum</option>
-              {USE_KINDS.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className={`mt-3 ${labelClass}`}>
+            <span>Perfil de uso (opcional)</span>
+            <EditableSelect
+              label="Perfil de uso do item"
+              value={kind}
+              onChange={setKind}
+              options={[
+                { value: "", label: "Sem perfil — item comum" },
+                ...USE_KINDS.map((option) => ({ value: option.id, label: option.label })),
+              ]}
+              className={inputClass}
+            />
+          </div>
 
           {isWeapon && (
             <div className="mt-3 grid grid-cols-2 gap-3">
-              <label className={labelClass}>
-                Durabilidade
-                <input
-                  type="number"
+              <div className={labelClass}>
+                <span>Durabilidade</span>
+                <EditableNumber
+                  label="Durabilidade"
                   min={0}
                   max={999}
                   value={durability}
-                  onChange={(e) => setDurability(e.target.value)}
+                  onChange={setDurability}
+                  allowEmpty
                   placeholder="∞"
                   className={inputClass}
                 />
-              </label>
-              <label className={labelClass}>
-                Durabilidade máx.
-                <input
-                  type="number"
+              </div>
+              <div className={labelClass}>
+                <span>Durabilidade máx.</span>
+                <EditableNumber
+                  label="Durabilidade máxima"
                   min={1}
                   max={999}
                   value={durabilityMax}
-                  onChange={(e) => setDurabilityMax(e.target.value)}
+                  onChange={setDurabilityMax}
+                  allowEmpty
                   placeholder="—"
                   className={inputClass}
                 />
-              </label>
+              </div>
             </div>
           )}
 
           {usesCharges && (
             <div className="mt-3 grid grid-cols-2 gap-3">
-              <label className={labelClass}>
-                Cargas
-                <input
-                  type="number"
+              <div className={labelClass}>
+                <span>Cargas</span>
+                <EditableNumber
+                  label="Cargas atuais"
                   min={0}
                   max={999}
                   value={charges}
-                  onChange={(e) => setCharges(e.target.value)}
+                  onChange={setCharges}
+                  allowEmpty
                   placeholder={kind === "consumable" ? "usa qtd." : "∞"}
                   className={inputClass}
                 />
-              </label>
-              <label className={labelClass}>
-                Cargas máx.
-                <input
-                  type="number"
+              </div>
+              <div className={labelClass}>
+                <span>Cargas máx.</span>
+                <EditableNumber
+                  label="Cargas máximas"
                   min={1}
                   max={999}
                   value={chargesMax}
-                  onChange={(e) => setChargesMax(e.target.value)}
+                  onChange={setChargesMax}
+                  allowEmpty
                   placeholder="—"
                   className={inputClass}
                 />
-              </label>
+              </div>
             </div>
           )}
 
           {kind === "consumable" && (
             <>
-              <label className={`mt-3 ${labelClass}`}>
-                Efeito ao usar
-                <input
-                  type="text"
+              <div className={`mt-3 ${labelClass}`}>
+                <span>Efeito ao usar</span>
+                <EditableText
+                  label="Efeito ao usar"
                   value={efeito}
-                  onChange={(e) => setEfeito(e.target.value)}
+                  onChange={setEfeito}
                   placeholder="Ex.: Pés Leves, Pele de Pedra…"
                   maxLength={120}
                   className={inputClass}
                 />
-              </label>
+              </div>
               <div className="mt-3 grid grid-cols-2 gap-3">
-                <label className={labelClass}>
-                  Duração
-                  <input
-                    type="number"
+                <div className={labelClass}>
+                  <span>Duração</span>
+                  <EditableNumber
+                    label="Duração"
                     min={0}
                     max={999}
                     value={duracao}
-                    onChange={(e) => setDuracao(e.target.value)}
+                    onChange={setDuracao}
+                    allowEmpty
                     placeholder="—"
                     className={inputClass}
                   />
-                </label>
-                <label className={labelClass}>
-                  Unidade
-                  <select value={unidade} onChange={(e) => setUnidade(e.target.value)} className={inputClass}>
-                    <option value="rodadas">Rodadas</option>
-                    <option value="minutos">Minutos</option>
-                  </select>
-                </label>
+                </div>
+                <div className={labelClass}>
+                  <span>Unidade</span>
+                  <EditableSelect
+                    label="Unidade de duração"
+                    value={unidade}
+                    onChange={setUnidade}
+                    options={[
+                      { value: "rodadas", label: "Rodadas" },
+                      { value: "minutos", label: "Minutos" },
+                    ]}
+                    className={inputClass}
+                  />
+                </div>
               </div>
             </>
           )}

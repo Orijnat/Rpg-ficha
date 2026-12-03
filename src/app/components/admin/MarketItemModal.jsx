@@ -9,6 +9,7 @@ import {
   REGIOES_CANONICAS,
   validateMarketItem,
 } from "../../../lib/market";
+import { EditableFieldModal, EditableNumber, EditableSelect, EditableText } from "../ui";
 
 export default function MarketItemModal({
   isOpen,
@@ -143,32 +144,27 @@ export default function MarketItemModal({
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {/* Nome e Raridade */}
           <div className="grid gap-3 sm:grid-cols-[1.5fr_1fr]">
-            <label className="block text-xs font-semibold text-muted-foreground">
-              Nome do Item *
-              <input
-                type="text"
-                required
+            <div className="block text-xs font-semibold text-muted-foreground">
+              <span>Nome do Item *</span>
+              <EditableText
+                label="Nome do item"
                 value={formData.nome}
-                onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, nome: value })}
                 placeholder="Ex: Espada de Aço Valiriano"
                 className="mt-1 min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
               />
-            </label>
+            </div>
 
-            <label className="block text-xs font-semibold text-muted-foreground">
-              Raridade
-              <select
+            <div className="block text-xs font-semibold text-muted-foreground">
+              <span>Raridade</span>
+              <EditableSelect
+                label="Raridade do item"
                 value={formData.raridade}
-                onChange={(e) => setFormData({ ...formData, raridade: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, raridade: value })}
+                options={RARIDADES.map((rar) => ({ value: rar.id, label: rar.label }))}
                 className="mt-1 min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
-              >
-                {RARIDADES.map((rar) => (
-                  <option key={rar.id} value={rar.id}>
-                    {rar.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+              />
+            </div>
           </div>
 
           {/* Região do Mundo */}
@@ -184,26 +180,22 @@ export default function MarketItemModal({
               </button>
             </div>
             {isCustomRegion ? (
-              <input
+              <EditableFieldModal
                 type="text"
-                required
+                label="Nova região"
                 value={customRegion}
-                onChange={(e) => setCustomRegion(e.target.value)}
+                onChange={setCustomRegion}
                 placeholder="Digite o nome da nova região..."
                 className="min-h-10 w-full rounded-lg border border-primary/50 bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
               />
             ) : (
-              <select
+              <EditableSelect
+                label="Região do mundo"
                 value={formData.regiao}
-                onChange={(e) => setFormData({ ...formData, regiao: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, regiao: value })}
+                options={availableRegions}
                 className="min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
-              >
-                {availableRegions.map((reg) => (
-                  <option key={reg} value={reg}>
-                    {reg}
-                  </option>
-                ))}
-              </select>
+              />
             )}
           </div>
 
@@ -221,129 +213,116 @@ export default function MarketItemModal({
                 </button>
               </div>
               {isCustomVendor ? (
-                <input
+                <EditableFieldModal
                   type="text"
-                  required
+                  label="Novo vendedor ou mercador"
                   value={customVendor}
-                  onChange={(e) => setCustomVendor(e.target.value)}
+                  onChange={setCustomVendor}
                   placeholder="Nome do mercador ou tenda..."
                   className="min-h-10 w-full rounded-lg border border-primary/50 bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
                 />
               ) : (
-                <select
+                <EditableSelect
+                  label="Vendedor ou mercador"
                   value={formData.vendedor}
-                  onChange={(e) => setFormData({ ...formData, vendedor: e.target.value })}
-                  className="min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
-                >
-                  {availableVendors.map((v) => {
-                    const name = typeof v === "string" ? v : v.nome;
-                    const title = typeof v === "object" && v.titulo ? ` (${v.titulo})` : "";
-                    return (
-                      <option key={name} value={name}>
-                        {name}{title}
-                      </option>
-                    );
+                  onChange={(value) => setFormData({ ...formData, vendedor: value })}
+                  options={availableVendors.map((vendor) => {
+                    const name = typeof vendor === "string" ? vendor : vendor.nome;
+                    const title = typeof vendor === "object" && vendor.titulo ? ` (${vendor.titulo})` : "";
+                    return { value: name, label: `${name}${title}` };
                   })}
-                </select>
+                  className="min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
+                />
               )}
             </div>
 
-            <label className="block text-xs font-semibold text-muted-foreground">
-              Categoria / Tipo de Item *
-              <select
+            <div className="block text-xs font-semibold text-muted-foreground">
+              <span>Categoria / Tipo de Item *</span>
+              <EditableSelect
+                label="Categoria do item"
                 value={formData.tipo}
-                onChange={(e) => setFormData({ ...formData, tipo: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, tipo: value })}
+                options={CATEGORIAS_ITEM}
                 className="mt-1 min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
-              >
-                {CATEGORIAS_ITEM.map((tipo) => (
-                  <option key={tipo} value={tipo}>
-                    {tipo}
-                  </option>
-                ))}
-              </select>
-            </label>
+              />
+            </div>
           </div>
 
           {/* Estoque, Preço, Moeda e Peso */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <label className="block text-xs font-semibold text-muted-foreground">
-              Quantidade (Estoque)
-              <input
-                type="number"
-                min="0"
-                step="1"
-                required
+            <div className="block text-xs font-semibold text-muted-foreground">
+              <span>Quantidade (Estoque)</span>
+              <EditableNumber
+                label="Quantidade em estoque"
+                min={0}
                 value={formData.quantidade}
-                onChange={(e) => setFormData({ ...formData, quantidade: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, quantidade: value })}
                 className="mt-1 min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-center text-sm font-bold text-foreground outline-none focus:border-primary"
               />
-            </label>
+            </div>
 
-            <label className="block text-xs font-semibold text-muted-foreground">
-              Preço
-              <input
+            <div className="block text-xs font-semibold text-muted-foreground">
+              <span>Preço</span>
+              <EditableFieldModal
                 type="number"
-                min="0"
-                step="0.1"
-                required
+                decimal
+                label="Preço do item"
+                min={0}
                 value={formData.preco}
-                onChange={(e) => setFormData({ ...formData, preco: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, preco: value })}
                 className="mt-1 min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-center text-sm font-bold text-foreground outline-none focus:border-primary"
               />
-            </label>
+            </div>
 
-            <label className="block text-xs font-semibold text-muted-foreground">
-              Moeda
-              <select
+            <div className="block text-xs font-semibold text-muted-foreground">
+              <span>Moeda</span>
+              <EditableSelect
+                label="Moeda do item"
                 value={formData.moeda}
-                onChange={(e) => setFormData({ ...formData, moeda: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, moeda: value })}
+                options={MOEDAS.map((coin) => ({ value: coin.id, label: coin.label }))}
                 className="mt-1 min-h-10 w-full rounded-lg border border-border bg-input-background px-2 text-xs font-semibold text-foreground outline-none focus:border-primary"
-              >
-                {MOEDAS.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+              />
+            </div>
 
-            <label className="block text-xs font-semibold text-muted-foreground">
-              Peso (kg)
-              <input
+            <div className="block text-xs font-semibold text-muted-foreground">
+              <span>Peso (kg)</span>
+              <EditableFieldModal
                 type="number"
-                min="0"
-                step="0.05"
-                required
+                decimal
+                label="Peso do item"
+                min={0}
                 value={formData.peso}
-                onChange={(e) => setFormData({ ...formData, peso: e.target.value })}
+                onChange={(value) => setFormData({ ...formData, peso: value })}
                 className="mt-1 min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-center text-sm font-bold text-foreground outline-none focus:border-primary"
               />
-            </label>
+            </div>
           </div>
 
           {/* Requisitos */}
-          <label className="block text-xs font-semibold text-muted-foreground">
-            Requisitos de Uso (opcional)
-            <input
-              type="text"
+          <div className="block text-xs font-semibold text-muted-foreground">
+            <span>Requisitos de Uso (opcional)</span>
+            <EditableText
+              label="Requisitos de uso"
               value={formData.requisitos}
-              onChange={(e) => setFormData({ ...formData, requisitos: e.target.value })}
+              onChange={(value) => setFormData({ ...formData, requisitos: value })}
               placeholder="Ex: FOR 13, Treinado em Armas Marciais, Mago..."
               className="mt-1 min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
             />
-          </label>
+          </div>
 
           {/* Descrição e Efeitos */}
-          <label className="block text-xs font-semibold text-muted-foreground">
-            Descrição, Dano, Defesa ou Efeito Tático
-            <textarea
-              rows={3}
+          <div className="block text-xs font-semibold text-muted-foreground">
+            <span>Descrição, Dano, Defesa ou Efeito Tático</span>
+            <EditableText
+              label="Descrição e efeito do item"
+              multiline
               value={formData.descricao}
-              onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
+              onChange={(value) => setFormData({ ...formData, descricao: value })}
               placeholder="Ex: Dano 1d8 cortante. Versátil (1d10). Causa +1d4 de dano de fogo..."
               className="mt-1 w-full rounded-lg border border-border bg-input-background p-3 text-sm text-foreground outline-none focus:border-primary resize-y"
             />
-          </label>
+          </div>
 
           {/* Botões de Ação */}
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-3 border-t border-border">

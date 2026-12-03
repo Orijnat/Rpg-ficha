@@ -23,7 +23,7 @@ import {
   UserMinus,
   Users,
 } from "lucide-react";
-import { Card, SectionHeader } from "../../components/ui";
+import { Card, EditableSelect, EditableText, SectionHeader } from "../../components/ui";
 import ConfirmDialog from "../../components/admin/ConfirmDialog";
 import {
   createCampaign,
@@ -259,11 +259,10 @@ export default function AdminCampanhasPage() {
                 <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Nome da Campanha *
                 </label>
-                <input
-                  type="text"
-                  required
+                <EditableText
+                  label="Nome da Campanha"
                   value={novoNome}
-                  onChange={(e) => setNovoNome(e.target.value)}
+                  onChange={setNovoNome}
                   placeholder="Ex.: Crônicas de Azedarack: O Eclipse de Sangue"
                   className="mt-1 min-h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
                 />
@@ -273,15 +272,17 @@ export default function AdminCampanhasPage() {
                 <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Estado Inicial
                 </label>
-                <select
+                <EditableSelect
+                  label="Estado Inicial"
                   value={novoEstado}
-                  onChange={(e) => setNovoEstado(e.target.value)}
+                  onChange={setNovoEstado}
+                  options={[
+                    { value: "planejamento", label: "Planejamento" },
+                    { value: "ativa", label: "Ativa" },
+                    { value: "pausada", label: "Pausada" },
+                  ]}
                   className="mt-1 min-h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
-                >
-                  <option value="planejamento">Planejamento</option>
-                  <option value="ativa">Ativa</option>
-                  <option value="pausada">Pausada</option>
-                </select>
+                />
               </div>
             </div>
 
@@ -289,10 +290,11 @@ export default function AdminCampanhasPage() {
               <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Sinopse / Descrição
               </label>
-              <textarea
-                rows={3}
+              <EditableText
+                label="Sinopse / Descrição"
+                multiline
                 value={novaDescricao}
-                onChange={(e) => setNovaDescricao(e.target.value)}
+                onChange={setNovaDescricao}
                 placeholder="Breve resumo da premissa para os jogadores..."
                 className="mt-1 w-full rounded-lg border border-border bg-input-background p-3 text-sm text-foreground outline-none focus:border-primary"
               />

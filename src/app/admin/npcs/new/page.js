@@ -17,7 +17,7 @@ import {
   UserCheck,
   X,
 } from "lucide-react";
-import { Card, SectionHeader } from "../../../components/ui";
+import { Card, EditableFieldModal, EditableNumber, EditableSelect, EditableText, SectionHeader } from "../../../components/ui";
 import { createNpc } from "../../../../lib/api";
 import { useAuth } from "../../../context/AuthContext";
 import { NpcAttributesCard, NpcAbilitiesCard, NPC_ATTR_DEFAULTS } from "../../../components/admin/NpcSheetBlocks";
@@ -203,11 +203,10 @@ export default function NewNpcPage() {
               <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Nome do NPC / Criatura *
               </label>
-              <input
-                type="text"
-                required
+              <EditableText
+                label="Nome do NPC / Criatura"
                 value={nome}
-                onChange={(e) => setNome(e.target.value)}
+                onChange={setNome}
                 placeholder="Ex.: Valerius, o Inquisidor"
                 className="mt-1 min-h-11 w-full rounded-lg border-2 border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
               />
@@ -217,10 +216,10 @@ export default function NewNpcPage() {
               <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Título ou Papel
               </label>
-              <input
-                type="text"
+              <EditableText
+                label="Título ou Papel"
                 value={papel}
-                onChange={(e) => setPapel(e.target.value)}
+                onChange={setPapel}
                 placeholder="Ex.: Chefe da Guilda Negra"
                 className="mt-1 min-h-11 w-full rounded-lg border-2 border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
               />
@@ -232,33 +231,37 @@ export default function NewNpcPage() {
               <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Atitude / Alinhamento
               </label>
-              <select
+              <EditableSelect
+                label="Atitude / Alinhamento"
                 value={attitude}
-                onChange={(e) => setAttitude(e.target.value)}
+                onChange={setAttitude}
+                options={[
+                  { value: "Hostil", label: "Hostil (Ameaça / Inimigo)" },
+                  { value: "Neutro", label: "Neutro (Intermediário / Povo)" },
+                  { value: "Aliado", label: "Aliado (Companheiro de Grupo)" },
+                  { value: "Chefe", label: "Chefe (Grande Inimigo de Arco)" },
+                ]}
                 className="mt-1 min-h-11 w-full rounded-lg border-2 border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
-              >
-                <option value="Hostil">Hostil (Ameaça / Inimigo)</option>
-                <option value="Neutro">Neutro (Intermediário / Povo)</option>
-                <option value="Aliado">Aliado (Companheiro de Grupo)</option>
-                <option value="Chefe">Chefe (Grande Inimigo de Arco)</option>
-              </select>
+              />
             </div>
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Status Inicial
               </label>
-              <select
+              <EditableSelect
+                label="Status Inicial"
                 value={status}
-                onChange={(e) => setStatus(e.target.value)}
+                onChange={setStatus}
+                options={[
+                  { value: "Ativo", label: "Ativo / Em Combate" },
+                  { value: "Inconsciente", label: "Inconsciente" },
+                  { value: "Derrotado", label: "Derrotado / Morto" },
+                  { value: "Fugiu", label: "Fugiu" },
+                  { value: "Capturado", label: "Capturado" },
+                ]}
                 className="mt-1 min-h-11 w-full rounded-lg border-2 border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
-              >
-                <option value="Ativo">Ativo / Em Combate</option>
-                <option value="Inconsciente">Inconsciente</option>
-                <option value="Derrotado">Derrotado / Morto</option>
-                <option value="Fugiu">Fugiu</option>
-                <option value="Capturado">Capturado</option>
-              </select>
+              />
             </div>
           </div>
 
@@ -266,10 +269,11 @@ export default function NewNpcPage() {
             <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Descrição Visual & Comportamento
             </label>
-            <textarea
-              rows={3}
+            <EditableText
+              label="Descrição Visual & Comportamento"
+              multiline
               value={descricao}
-              onChange={(e) => setDescricao(e.target.value)}
+              onChange={setDescricao}
               placeholder="Aparência, vestimentas, cicatrizes e maneirismos..."
               className="mt-1 w-full rounded-lg border-2 border-border bg-input-background p-3 text-sm text-foreground outline-none focus:border-primary"
             />
@@ -285,47 +289,47 @@ export default function NewNpcPage() {
               <label className="block text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 PV Atual
               </label>
-              <input
-                type="number"
+              <EditableNumber
+                label="PV Atual"
                 min="0"
                 value={hp}
-                onChange={(e) => setHp(Number(e.target.value))}
-                className="mt-1 min-h-11 w-full rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-rose-400 outline-none focus:border-primary"
+                onChange={setHp}
+                className="mt-1 min-h-11 w-full justify-center rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-rose-400 outline-none focus:border-primary"
               />
             </div>
             <div>
               <label className="block text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 PV Máximo
               </label>
-              <input
-                type="number"
+              <EditableNumber
+                label="PV Máximo"
                 min="1"
                 value={hpMax}
-                onChange={(e) => setHpMax(Number(e.target.value))}
-                className="mt-1 min-h-11 w-full rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-foreground outline-none focus:border-primary"
+                onChange={setHpMax}
+                className="mt-1 min-h-11 w-full justify-center rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-foreground outline-none focus:border-primary"
               />
             </div>
             <div>
               <label className="block text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Armadura (CA)
               </label>
-              <input
-                type="number"
+              <EditableNumber
+                label="Armadura (CA)"
                 min="0"
                 value={ca}
-                onChange={(e) => setCa(Number(e.target.value))}
-                className="mt-1 min-h-11 w-full rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-primary outline-none focus:border-primary"
+                onChange={setCa}
+                className="mt-1 min-h-11 w-full justify-center rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-primary outline-none focus:border-primary"
               />
             </div>
             <div>
               <label className="block text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Iniciativa
               </label>
-              <input
-                type="number"
+              <EditableNumber
+                label="Iniciativa"
                 value={iniciativa}
-                onChange={(e) => setIniciativa(Number(e.target.value))}
-                className="mt-1 min-h-11 w-full rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-foreground outline-none focus:border-primary"
+                onChange={setIniciativa}
+                className="mt-1 min-h-11 w-full justify-center rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-foreground outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -356,18 +360,12 @@ export default function NewNpcPage() {
             </div>
 
             <div className="mt-2 flex gap-2">
-              <input
-                type="text"
+              <EditableText
+                label="Tag personalizada"
                 value={customTagInput}
-                onChange={(e) => setCustomTagInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addCustomTag();
-                  }
-                }}
+                onChange={setCustomTagInput}
                 placeholder="Outra tag..."
-                className="h-8 flex-1 rounded border border-border bg-input-background px-2 text-xs text-foreground outline-none focus:border-primary"
+                className="h-8 min-w-0 flex-1 rounded border border-border bg-input-background px-2 text-xs text-foreground outline-none focus:border-primary"
               />
               <button
                 type="button"
@@ -384,10 +382,11 @@ export default function NewNpcPage() {
             <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
               Avatar do NPC (URL ou Imagem)
             </label>
-            <input
+            <EditableFieldModal
               type="url"
+              label="Avatar do NPC (URL ou Imagem)"
               value={avatar}
-              onChange={(e) => setAvatar(e.target.value)}
+              onChange={setAvatar}
               placeholder="https://exemplo.com/avatar.jpg"
               className="min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
             />
@@ -428,27 +427,20 @@ export default function NewNpcPage() {
         <div className="mt-4 space-y-3">
           {pericias.map((pericia, index) => (
             <div key={index} className="grid gap-2 rounded-xl border border-border bg-secondary/40 p-3 sm:grid-cols-[1fr_140px_36px]">
-              <input
-                type="text"
+              <EditableText
+                label={`Nome da perícia ${index + 1}`}
                 value={pericia.name}
-                onChange={(e) => updatePericia(index, { name: e.target.value })}
+                onChange={(value) => updatePericia(index, { name: value })}
                 placeholder="Nome da perícia"
                 className="w-full rounded border border-border bg-input-background px-2 py-1 text-xs font-bold text-foreground outline-none focus:border-primary"
               />
-              <select
+              <EditableSelect
+                label={`Atributo da perícia ${index + 1}`}
                 value={pericia.attr}
-                onChange={(e) => updatePericia(index, { attr: e.target.value })}
+                onChange={(value) => updatePericia(index, { attr: value })}
+                options={["FOR", "DES", "CON", "SAB", "ESP", "CAR", "INT"]}
                 className="rounded border border-border bg-input-background px-2 py-1 text-xs text-foreground outline-none focus:border-primary"
-                aria-label="Atributo da perícia"
-              >
-                <option value="FOR">FOR</option>
-                <option value="DES">DES</option>
-                <option value="CON">CON</option>
-                <option value="SAB">SAB</option>
-                <option value="ESP">ESP</option>
-                <option value="CAR">CAR</option>
-                <option value="INT">INT</option>
-              </select>
+              />
               <div className="flex items-end justify-center">
                 <button
                   type="button"
@@ -484,37 +476,37 @@ export default function NewNpcPage() {
               className="grid gap-2 rounded-xl border border-border bg-secondary/40 p-3 sm:grid-cols-[1fr_90px_110px_36px]"
             >
               <div className="space-y-1">
-                <input
-                  type="text"
+                <EditableText
+                  label={`Nome da ação ${index + 1}`}
                   value={acao.nome}
-                  onChange={(e) => updateAction(index, { nome: e.target.value })}
+                  onChange={(value) => updateAction(index, { nome: value })}
                   placeholder="Nome do ataque"
                   className="w-full rounded border border-border bg-input-background px-2 py-1 text-xs font-bold text-foreground outline-none focus:border-primary"
                 />
-                <input
-                  type="text"
+                <EditableText
+                  label={`Descrição da ação ${index + 1}`}
                   value={acao.descricao}
-                  onChange={(e) => updateAction(index, { descricao: e.target.value })}
+                  onChange={(value) => updateAction(index, { descricao: value })}
                   placeholder="Descrição da ação..."
                   className="w-full rounded border border-border bg-input-background px-2 py-1 text-xs text-muted-foreground outline-none focus:border-primary"
                 />
               </div>
               <div>
                 <label className="text-[10px] uppercase font-bold text-muted-foreground">Bônus</label>
-                <input
-                  type="text"
+                <EditableText
+                  label={`Bônus da ação ${index + 1}`}
                   value={acao.bonus}
-                  onChange={(e) => updateAction(index, { bonus: e.target.value })}
+                  onChange={(value) => updateAction(index, { bonus: value })}
                   placeholder="+4"
                   className="w-full rounded border border-border bg-input-background px-2 py-1 text-center text-xs font-mono text-foreground outline-none focus:border-primary"
                 />
               </div>
               <div>
                 <label className="text-[10px] uppercase font-bold text-muted-foreground">Dano</label>
-                <input
-                  type="text"
+                <EditableText
+                  label={`Dano da ação ${index + 1}`}
                   value={acao.dano}
-                  onChange={(e) => updateAction(index, { dano: e.target.value })}
+                  onChange={(value) => updateAction(index, { dano: value })}
                   placeholder="1d8+2"
                   className="w-full rounded border border-border bg-input-background px-2 py-1 text-center text-xs font-mono text-foreground outline-none focus:border-primary"
                 />
@@ -540,10 +532,11 @@ export default function NewNpcPage() {
         <p className="mt-1 text-xs text-muted-foreground">
           Notas estritamente privadas: fraquezas, intenções secretas, itens deixados após a morte e gatilhos de comportamento.
         </p>
-        <textarea
-          rows={4}
+        <EditableText
+          label="Notas privadas do mestre"
+          multiline
           value={notasMestre}
-          onChange={(e) => setNotasMestre(e.target.value)}
+          onChange={setNotasMestre}
           placeholder="Ex.: Se ficar abaixo de 10 PV, tentará negociar ou fugir pela passagem secreta..."
           className="mt-3 w-full rounded-lg border-2 border-border bg-input-background p-3 text-sm text-foreground outline-none focus:border-primary"
         />

@@ -5,7 +5,7 @@ import { Check, CloudOff, Crown, LoaderCircle, RefreshCw, Skull, Sparkles, Sword
 import Link from "next/link";
 import FirstStepsGuide from "../../components/FirstStepsGuide";
 import { useCharacter } from "../context/CharacterContext";
-import { Card, EditableText, SectionHeader, StatBox } from "../components/ui";
+import { Card, EditableSelect, EditableText, SectionHeader, StatBox } from "../components/ui";
 import Aparencia from "../components/Aparencia";
 import Pericia from "../components/Pericia";
 import RecursosCombate from "../components/RecursosCombate";
@@ -347,46 +347,46 @@ export default function Personagem() {
           )}
           {acoes.map((acao, index) => (
             <div key={index} className="grid gap-3 rounded-xl border border-border bg-background/35 p-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
-              <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Nome da ação
-                <input
-                  type="text"
+              <div className="flex min-w-0 flex-col gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span>Nome da ação</span>
+                <EditableText
+                  label={`Nome da ação ${index + 1}`}
                   value={acao.nome || ""}
-                  onChange={(e) => updateAcao(index, { nome: e.target.value })}
+                  onChange={(value) => updateAcao(index, { nome: value })}
                   placeholder="Ex.: Golpe pesado"
                   className="min-h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm font-semibold normal-case tracking-normal text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
-              </label>
-              <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Tipo
-                <input
-                  type="text"
+              </div>
+              <div className="flex min-w-0 flex-col gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span>Tipo</span>
+                <EditableText
+                  label={`Tipo da ação ${index + 1}`}
                   value={acao.tipo || ""}
-                  onChange={(e) => updateAcao(index, { tipo: e.target.value })}
+                  onChange={(value) => updateAcao(index, { tipo: value })}
                   placeholder="Ataque, magia..."
                   className="min-h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm normal-case tracking-normal text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
-              </label>
-              <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Dano ou efeito
-                <input
-                  type="text"
+              </div>
+              <div className="flex min-w-0 flex-col gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span>Dano ou efeito</span>
+                <EditableText
+                  label={`Dano ou efeito da ação ${index + 1}`}
                   value={acao.dano || ""}
-                  onChange={(e) => updateAcao(index, { dano: e.target.value })}
+                  onChange={(value) => updateAcao(index, { dano: value })}
                   placeholder="Ex.: 1d8 + FOR"
                   className="min-h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm normal-case tracking-normal text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
-              </label>
-              <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Bônus ou alvo
-                <input
-                  type="text"
+              </div>
+              <div className="flex min-w-0 flex-col gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span>Bônus ou alvo</span>
+                <EditableText
+                  label={`Bônus ou alvo da ação ${index + 1}`}
                   value={acao.bonus || ""}
-                  onChange={(e) => updateAcao(index, { bonus: e.target.value })}
+                  onChange={(value) => updateAcao(index, { bonus: value })}
                   placeholder="Ex.: +4 / Defesa"
                   className="min-h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm normal-case tracking-normal text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
-              </label>
+              </div>
               <div className="flex items-end justify-end sm:col-span-2 xl:col-span-1">
                 <button
                   type="button"
@@ -413,48 +413,43 @@ export default function Personagem() {
               icon={<Dna size={15} />}
             />
             <div className="mt-4 grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                Raça
-                <select
+              <div className="flex min-w-0 flex-col gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span>Raça</span>
+                <EditableSelect
+                  label={isNpcSheet ? "Raça do monstro" : "Raça do herói"}
                   value={race?.id || ""}
-                  onChange={(e) => {
-                    const option = e.target.value ? racas.find((raca) => raca.id === e.target.value) : null;
-                    if (option) updateRace(option); // a raça só pode ser definida uma vez
+                  onChange={(value) => {
+                    const option = value ? racas.find((raca) => raca.id === value) : null;
+                    if (option) updateRace(option);
                   }}
                   disabled={Boolean(race)}
-                  className="h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm font-normal text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-70 normal-case"
-                  aria-label={isNpcSheet ? "Raça do monstro" : "Raça do herói"}
-                  title={race ? "A raça já foi definida e só o mestre pode alterar." : "Escolha com cuidado: a raça só pode ser definida uma vez."}
-                >
-                  {!race && <option value="">Selecione a raça (uma única vez)</option>}
-                  {racas.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.name} ({formatRaceBonus(option)})
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex min-w-0 flex-col gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                Classe
-                <select
+                  options={[
+                    { value: "", label: "Selecione a raça (uma única vez)" },
+                    ...racas.map((option) => ({
+                      value: option.id,
+                      label: `${option.name} (${formatRaceBonus(option)})`,
+                    })),
+                  ]}
+                  className="h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm font-normal normal-case text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+              <div className="flex min-w-0 flex-col gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span>Classe</span>
+                <EditableSelect
+                  label={isNpcSheet ? "Classe do monstro" : "Classe do herói"}
                   value={classe?.id || ""}
-                  onChange={(e) => {
-                    const option = e.target.value ? classes.find((entry) => entry.id === e.target.value) : null;
-                    if (option) updateClass(option); // a classe só pode ser definida uma vez
+                  onChange={(value) => {
+                    const option = value ? classes.find((entry) => entry.id === value) : null;
+                    if (option) updateClass(option);
                   }}
                   disabled={Boolean(classe)}
-                  className="h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm font-normal text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-70 normal-case"
-                  aria-label={isNpcSheet ? "Classe do monstro" : "Classe do herói"}
-                  title={classe ? "A classe já foi definida e só o mestre pode alterar." : "Escolha com cuidado: a classe só pode ser definida uma vez."}
-                >
-                  {!classe && <option value="">Selecione a classe (uma única vez)</option>}
-                  {classes.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.name} ({option.hitDie})
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  options={[
+                    { value: "", label: "Selecione a classe (uma única vez)" },
+                    ...classes.map((option) => ({ value: option.id, label: `${option.name} (${option.hitDie})` })),
+                  ]}
+                  className="h-11 w-full rounded-lg border border-border bg-input-background px-3 text-sm font-normal normal-case text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
               <span className="rounded-lg border border-primary/15 bg-background/30 px-3 py-2 text-xs leading-5 text-muted-foreground sm:col-span-2">
                 {classe
                   ? `${classe.description ?? ""} ${race?.trait ? race.trait : ""} · Raça e classe já seladas — só o mestre pode alterar.`

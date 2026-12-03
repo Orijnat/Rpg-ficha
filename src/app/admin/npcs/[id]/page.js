@@ -17,7 +17,7 @@ import {
   Sword,
   Trash2,
 } from "lucide-react";
-import { Card, SectionHeader } from "../../../components/ui";
+import { Card, EditableFieldModal, EditableNumber, EditableSelect, EditableText, SectionHeader } from "../../../components/ui";
 import ConfirmDialog from "../../../components/admin/ConfirmDialog";
 import { deleteNpc, createNpc, fetchNpcById, updateNpc } from "../../../../lib/api";
 import { useAuth } from "../../../context/AuthContext";
@@ -435,25 +435,25 @@ export default function EditNpcPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Nome
-              </label>
-              <input
-                type="text"
+              </span>
+              <EditableText
+                label="Nome do NPC"
                 value={npc.nome}
-                onChange={(e) => updateField({ nome: e.target.value })}
+                onChange={(value) => updateField({ nome: value })}
                 className="mt-1 min-h-11 w-full rounded-lg border-2 border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Papel / Título
-              </label>
-              <input
-                type="text"
+              </span>
+              <EditableText
+                label="Papel ou título do NPC"
                 value={npc.papel || ""}
-                onChange={(e) => updateField({ papel: e.target.value })}
+                onChange={(value) => updateField({ papel: value })}
                 className="mt-1 min-h-11 w-full rounded-lg border-2 border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
               />
             </div>
@@ -461,66 +461,74 @@ export default function EditNpcPage() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Atitude
-              </label>
-              <select
+              </span>
+              <EditableSelect
+                label="Atitude do NPC"
                 value={npc.dadosExtras?.attitude || "Hostil"}
-                onChange={(e) => updateExtras({ attitude: e.target.value })}
+                onChange={(value) => updateExtras({ attitude: value })}
+                options={[
+                  { value: "Hostil", label: "Hostil (Ameaça)" },
+                  { value: "Neutro", label: "Neutro (Intermediário)" },
+                  { value: "Aliado", label: "Aliado (Companheiro)" },
+                  { value: "Chefe", label: "Chefe (Boss)" },
+                ]}
                 className="mt-1 min-h-11 w-full rounded-lg border-2 border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
-              >
-                <option value="Hostil">Hostil (Ameaça)</option>
-                <option value="Neutro">Neutro (Intermediário)</option>
-                <option value="Aliado">Aliado (Companheiro)</option>
-                <option value="Chefe">Chefe (Boss)</option>
-              </select>
+              />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Status Operacional
-              </label>
-              <select
+              </span>
+              <EditableSelect
+                label="Status operacional do NPC"
                 value={npc.dadosExtras?.status || "Ativo"}
-                onChange={(e) => updateExtras({ status: e.target.value })}
+                onChange={(value) => updateExtras({ status: value })}
+                options={[
+                  { value: "Ativo", label: "Ativo" },
+                  { value: "Inconsciente", label: "Inconsciente" },
+                  { value: "Derrotado", label: "Derrotado / Morto" },
+                  { value: "Fugiu", label: "Fugiu" },
+                  { value: "Capturado", label: "Capturado" },
+                ]}
                 className="mt-1 min-h-11 w-full rounded-lg border-2 border-border bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary"
-              >
-                <option value="Ativo">Ativo</option>
-                <option value="Inconsciente">Inconsciente</option>
-                <option value="Derrotado">Derrotado / Morto</option>
-                <option value="Fugiu">Fugiu</option>
-                <option value="Capturado">Capturado</option>
-              </select>
+              />
             </div>
 
             {/* Compartilhar ficha com a mesa */}
             <div className="mt-4">
-              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/10 px-4 py-3 transition hover:border-primary/50">
+              <div className="rounded-xl border border-primary/25 bg-primary/10 px-4 py-3 transition hover:border-primary/50">
                 <span className="flex flex-col">
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">Compartilhar com a mesa</span>
                   <span className="mt-0.5 text-[10px] text-muted-foreground">
                     Jogadores da sua campanha veem esta ficha (somente leitura) em Mundo &gt; Fichas Compartilhadas.
                   </span>
                 </span>
-                <input
-                  type="checkbox"
-                  checked={Boolean(npc.dadosExtras?.sharedWithPlayers)}
-                  onChange={(e) => updateExtras({ sharedWithPlayers: e.target.checked })}
-                  className="h-5 w-5 accent-primary"
-                  aria-label="Compartilhar esta ficha com os jogadores da campanha"
+                <EditableSelect
+                  label="Compartilhamento da ficha"
+                  value={npc.dadosExtras?.sharedWithPlayers ? "shared" : "private"}
+                  onChange={(value) => updateExtras({ sharedWithPlayers: value === "shared" })}
+                  options={[
+                    { value: "private", label: "Visível apenas ao mestre" },
+                    { value: "shared", label: "Compartilhada com jogadores" },
+                  ]}
+                  className="mt-2 min-h-10 w-full justify-center rounded-lg border border-border bg-input-background px-3 text-xs font-bold text-foreground"
                 />
-              </label>
+              </div>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Descrição
-            </label>
-            <textarea
-              rows={3}
+            </span>
+            <EditableText
+              label="Descrição do NPC"
+              multiline
               value={npc.descricao || ""}
-              onChange={(e) => updateField({ descricao: e.target.value })}
+              onChange={(value) => updateField({ descricao: value })}
               className="mt-1 w-full rounded-lg border-2 border-border bg-input-background p-3 text-sm text-foreground outline-none focus:border-primary"
             />
           </div>
@@ -531,47 +539,50 @@ export default function EditNpcPage() {
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div>
-              <label className="block text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="block text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 PV Atual
-              </label>
-              <input
-                type="number"
+              </span>
+              <EditableNumber
+                label="PV Atual"
+                min={0}
                 value={npc.hp}
-                onChange={(e) => updateField({ hp: Number(e.target.value) })}
-                className="mt-1 min-h-11 w-full rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-rose-400 outline-none focus:border-primary"
+                onChange={(value) => updateField({ hp: value })}
+                className="mt-1 min-h-11 w-full justify-center rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-rose-400 outline-none focus:border-primary"
               />
             </div>
             <div>
-              <label className="block text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="block text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 PV Máx
-              </label>
-              <input
-                type="number"
+              </span>
+              <EditableNumber
+                label="PV máximo"
+                min={1}
                 value={npc.hpMax}
-                onChange={(e) => updateField({ hpMax: Number(e.target.value) })}
-                className="mt-1 min-h-11 w-full rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-foreground outline-none focus:border-primary"
+                onChange={(value) => updateField({ hpMax: value })}
+                className="mt-1 min-h-11 w-full justify-center rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-foreground outline-none focus:border-primary"
               />
             </div>
             <div>
-              <label className="block text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="block text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 CA
-              </label>
-              <input
-                type="number"
+              </span>
+              <EditableNumber
+                label="Classe de armadura"
+                min={0}
                 value={npc.dadosExtras?.ca ?? 10}
-                onChange={(e) => updateExtras({ ca: Number(e.target.value) })}
-                className="mt-1 min-h-11 w-full rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-primary outline-none focus:border-primary"
+                onChange={(value) => updateExtras({ ca: value })}
+                className="mt-1 min-h-11 w-full justify-center rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-primary outline-none focus:border-primary"
               />
             </div>
             <div>
-              <label className="block text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="block text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Iniciativa
-              </label>
-              <input
-                type="number"
+              </span>
+              <EditableNumber
+                label="Iniciativa"
                 value={npc.dadosExtras?.iniciativa ?? 0}
-                onChange={(e) => updateExtras({ iniciativa: Number(e.target.value) })}
-                className="mt-1 min-h-11 w-full rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-foreground outline-none focus:border-primary"
+                onChange={(value) => updateExtras({ iniciativa: value })}
+                className="mt-1 min-h-11 w-full justify-center rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-foreground outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -601,12 +612,12 @@ export default function EditNpcPage() {
             </div>
 
             <div className="mt-2 flex gap-2">
-              <input
-                type="text"
+              <EditableText
+                label="Tag personalizada"
                 value={customTagInput}
-                onChange={(e) => setCustomTagInput(e.target.value)}
+                onChange={setCustomTagInput}
                 placeholder="Outra tag..."
-                className="h-8 flex-1 rounded border border-border bg-input-background px-2 text-xs text-foreground outline-none focus:border-primary"
+                className="h-8 min-w-0 flex-1 rounded border border-border bg-input-background px-2 text-xs text-foreground outline-none focus:border-primary"
               />
               <button
                 type="button"
@@ -619,13 +630,14 @@ export default function EditNpcPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
+            <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
               Avatar URL
-            </label>
-            <input
+            </span>
+            <EditableFieldModal
               type="url"
+              label="Avatar do NPC (URL ou Imagem)"
               value={npc.dadosExtras?.avatar || ""}
-              onChange={(e) => updateExtras({ avatar: e.target.value })}
+              onChange={(value) => updateExtras({ avatar: value })}
               className="min-h-10 w-full rounded-lg border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
             />
           </div>
@@ -655,37 +667,37 @@ export default function EditNpcPage() {
               className="grid gap-2 rounded-xl border border-border bg-secondary/40 p-3 sm:grid-cols-[1fr_90px_110px_36px]"
             >
               <div className="space-y-1">
-                <input
-                  type="text"
+                <EditableText
+                  label={`Nome da ação ${index + 1}`}
                   value={acao.nome}
-                  onChange={(e) => updateAction(index, { nome: e.target.value })}
+                  onChange={(value) => updateAction(index, { nome: value })}
                   placeholder="Nome do ataque"
                   className="w-full rounded border border-border bg-input-background px-2 py-1 text-xs font-bold text-foreground outline-none focus:border-primary"
                 />
-                <input
-                  type="text"
+                <EditableText
+                  label={`Descrição da ação ${index + 1}`}
                   value={acao.descricao}
-                  onChange={(e) => updateAction(index, { descricao: e.target.value })}
+                  onChange={(value) => updateAction(index, { descricao: value })}
                   placeholder="Descrição da ação..."
                   className="w-full rounded border border-border bg-input-background px-2 py-1 text-xs text-muted-foreground outline-none focus:border-primary"
                 />
               </div>
               <div>
                 <label className="text-[10px] uppercase font-bold text-muted-foreground">Bônus</label>
-                <input
-                  type="text"
+                <EditableText
+                  label={`Bônus da ação ${index + 1}`}
                   value={acao.bonus}
-                  onChange={(e) => updateAction(index, { bonus: e.target.value })}
+                  onChange={(value) => updateAction(index, { bonus: value })}
                   placeholder="+4"
                   className="w-full rounded border border-border bg-input-background px-2 py-1 text-center text-xs font-mono text-foreground outline-none focus:border-primary"
                 />
               </div>
               <div>
                 <label className="text-[10px] uppercase font-bold text-muted-foreground">Dano</label>
-                <input
-                  type="text"
+                <EditableText
+                  label={`Dano da ação ${index + 1}`}
                   value={acao.dano}
-                  onChange={(e) => updateAction(index, { dano: e.target.value })}
+                  onChange={(value) => updateAction(index, { dano: value })}
                   placeholder="1d8+2"
                   className="w-full rounded border border-border bg-input-background px-2 py-1 text-center text-xs font-mono text-foreground outline-none focus:border-primary"
                 />
@@ -719,27 +731,20 @@ export default function EditNpcPage() {
         <div className="mt-4 space-y-3">
           {(npc.dadosExtras?.pericias || []).map((pericia, index) => (
             <div key={index} className="grid gap-2 rounded-xl border border-border bg-secondary/40 p-3 sm:grid-cols-[1fr_140px_36px]">
-              <input
-                type="text"
+              <EditableText
+                label={`Nome da perícia ${index + 1}`}
                 value={pericia.name || ""}
-                onChange={(e) => updatePericia(index, { name: e.target.value })}
+                onChange={(value) => updatePericia(index, { name: value })}
                 placeholder="Nome da perícia"
                 className="w-full rounded border border-border bg-input-background px-2 py-1 text-xs font-bold text-foreground outline-none focus:border-primary"
               />
-              <select
+              <EditableSelect
+                label={`Atributo da perícia ${index + 1}`}
                 value={pericia.attr || "FOR"}
-                onChange={(e) => updatePericia(index, { attr: e.target.value })}
+                onChange={(value) => updatePericia(index, { attr: value })}
+                options={["FOR", "DES", "CON", "SAB", "ESP", "CAR", "INT"]}
                 className="rounded border border-border bg-input-background px-2 py-1 text-xs text-foreground outline-none focus:border-primary"
-                aria-label="Atributo da perícia"
-              >
-                <option value="FOR">FOR</option>
-                <option value="DES">DES</option>
-                <option value="CON">CON</option>
-                <option value="SAB">SAB</option>
-                <option value="ESP">ESP</option>
-                <option value="CAR">CAR</option>
-                <option value="INT">INT</option>
-              </select>
+              />
               <div className="flex items-end justify-center">
                 <button
                   type="button"
@@ -757,10 +762,11 @@ export default function EditNpcPage() {
 
       <Card>
         <SectionHeader title="Segredos & Táticas do Mestre (Confidencial)" icon={<Sparkles size={16} />} />
-        <textarea
-          rows={4}
+        <EditableText
+          label="Notas privadas do mestre"
+          multiline
           value={npc.dadosExtras?.notasMestre || ""}
-          onChange={(e) => updateExtras({ notasMestre: e.target.value })}
+          onChange={(value) => updateExtras({ notasMestre: value })}
           placeholder="Fraquezas, táticas secretas e tesouro dropado..."
           className="mt-3 w-full rounded-lg border-2 border-border bg-input-background p-3 text-sm text-foreground outline-none focus:border-primary"
         />

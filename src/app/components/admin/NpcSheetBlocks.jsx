@@ -11,7 +11,7 @@ import {
   Trash2,
   XCircle,
 } from "lucide-react";
-import { Card, SectionHeader } from "../ui";
+import { Card, EditableNumber, SectionHeader } from "../ui";
 import { AbilityFormModal } from "../habilidades/AbilityFormModal";
 import { TIPOS_HABILIDADE, calcularProgressoTreino } from "../../../lib/abilities";
 import { calculateModifier } from "../../../lib/modifiers";
@@ -40,21 +40,20 @@ export function NpcAttributesCard({ attributes, onChange }) {
           const value = Math.max(1, Math.min(30, Number(current[key]) || 10));
           const mod = calculateModifier(value);
           return (
-            <label key={key} className="text-center text-[10px] font-bold uppercase tracking-wide text-muted-foreground" title={NPC_ATTR_LABELS[key]}>
+            <div key={key} className="text-center text-[10px] font-bold uppercase tracking-wide text-muted-foreground" title={NPC_ATTR_LABELS[key]}>
               {key}
-              <input
-                type="number"
+              <EditableNumber
+                value={value}
+                onChange={(nextValue) => onChange(key, Math.max(1, Math.min(30, Math.floor(Number(nextValue) || 10))))}
+                label={NPC_ATTR_LABELS[key]}
                 min={1}
                 max={30}
-                value={value}
-                onChange={(event) => onChange(key, Math.max(1, Math.min(30, Math.floor(Number(event.target.value) || 10))))}
-                aria-label={NPC_ATTR_LABELS[key]}
                 className="mt-1 min-h-12 w-full rounded-lg border border-border bg-input-background text-center font-mono text-lg font-bold text-foreground outline-none focus:border-primary"
               />
               <span className={`mt-1 block font-mono text-[10px] ${mod >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
                 {mod >= 0 ? "+" : ""}{mod}
               </span>
-            </label>
+            </div>
           );
         })}
       </div>
