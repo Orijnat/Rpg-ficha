@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, CloudOff, Crown, LoaderCircle, RefreshCw, Skull, Sparkles, Sword, TriangleAlert, Package, ChevronsUp, Dna, Lock, LockOpen, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
+import FirstStepsGuide from "../../components/FirstStepsGuide";
 import { useCharacter } from "../context/CharacterContext";
 import { Card, EditableText, SectionHeader, StatBox } from "../components/ui";
 import Aparencia from "../components/Aparencia";
@@ -20,7 +21,7 @@ import { DEFAULT_ABILITIES, isHabilidadeDesbloqueada } from "../../lib/abilities
 export default function Personagem() {
   const { data, upd, syncStatus, syncError, autoRetryAttempt, retrySync, reloadFromCloud, overwriteCloud, updateDadosExtras, updateRace, updateClass, applyLevelUp } = useCharacter();
   const { requestRoll } = useDice();
-  const { isMaster, activeCharacter, inspectError, loading: authLoading, logout } = useAuth();
+  const { isMaster, activeCharacter, inspectError, loading: authLoading, logout, user } = useAuth();
   const isNpcSheet = Boolean(activeCharacter?.__npc);
   const [levelFeedback, setLevelFeedback] = useState(null);
   const [showSyncDetails, setShowSyncDetails] = useState(false);
@@ -154,6 +155,7 @@ export default function Personagem() {
 
   return (
     <div className="space-y-5">
+      {!isMaster && !isNpcSheet && <FirstStepsGuide role="player" userId={user?.id} />}
       {/* Folio Header do Personagem */}
       <Card className="p-5 sm:p-7">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">

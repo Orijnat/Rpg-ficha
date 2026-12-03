@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import FirstStepsGuide from "../../components/FirstStepsGuide";
 import {
   BookOpen,
   Check,
@@ -324,6 +325,7 @@ export default function AdminIndex() {
       )}
       {isMaster && (
       <>
+      <FirstStepsGuide role="master" userId={user?.id} />
       {campaignError && <p className="border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive-foreground">{campaignError}</p>}
       <div className="war-room-card bracket-corners rounded-2xl border border-primary/40 p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
