@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useLenis } from "lenis/react";
 import SplitText from "../components/react-bits/SplitText";
 import ShinyText from "../components/react-bits/ShinyText";
 import SpotlightCard from "../components/react-bits/SpotlightCard";
@@ -39,51 +38,17 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState("player"); // "player" | "master"
   const [demoRoll, setDemoRoll] = useState(null);
   const rootRef = useRef(null);
-  const lenis = useLenis();
-
-  useEffect(() => {
-    if (!lenis) return undefined;
-
-    const syncScrollTrigger = () => ScrollTrigger.update();
-    lenis.on("scroll", syncScrollTrigger);
-    ScrollTrigger.refresh();
-
-    return () => lenis.off("scroll", syncScrollTrigger);
-  }, [lenis]);
 
   useGSAP(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.utils.toArray(".section-reveal").forEach((el) => {
-      gsap.fromTo(
-        el,
-        {
-          x: 32,
-          rotationY: -72,
-          rotationX: 2,
-          scale: 0.97,
-          opacity: 0.32,
-          filter: "brightness(0.55)",
-          boxShadow: "0 34px 90px rgba(0, 0, 0, 0.52)",
-          transformPerspective: 1600,
-          transformOrigin: "left center",
-        },
-        {
-          x: 0,
-          rotationY: 0,
-          rotationX: 0,
-          scale: 1,
-          opacity: 1,
-          filter: "brightness(1)",
-          boxShadow: "0 14px 36px rgba(0, 0, 0, 0.22)",
-          ease: "none",
-          scrollTrigger: {
-            trigger: el,
-            start: "top bottom",
-            end: "top 28%",
-            scrub: 0.65,
-          },
-        },
-      );
+      gsap.from(el, {
+        y: 52,
+        opacity: 0,
+        duration: 0.85,
+        ease: "power3.out",
+        scrollTrigger: { trigger: el, start: "top 84%", once: true },
+      });
     });
   }, { scope: rootRef });
 
@@ -162,7 +127,7 @@ export default function Home() {
         {/* ========================================================================= */}
         {/* 1. HERO SECTION                                                          */}
         {/* ========================================================================= */}
-        <section className="section-reveal mx-auto max-w-7xl px-5 pt-12 pb-16 sm:px-8 sm:pt-20 lg:px-12 lg:pb-24">
+        <section className="mx-auto max-w-7xl px-5 pt-12 pb-16 sm:px-8 sm:pt-20 lg:px-12 lg:pb-24">
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,0.82fr)] lg:gap-16">
             <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-primary">
@@ -294,7 +259,7 @@ export default function Home() {
           {/* ========================================================================= */}
           {/* 2. SHOWCASE INTERATIVO (ALTERNÂNCIA: JOGADOR VS. MESTRE)                  */}
           {/* ========================================================================= */}
-          <div className="mt-14 max-w-5xl mx-auto">
+          <div className="section-reveal mt-14 max-w-5xl mx-auto">
             {/* Seletor de Modo na Vitrine */}
             <div className="flex items-center justify-center gap-2 mb-6">
               <button
