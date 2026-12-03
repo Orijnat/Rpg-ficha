@@ -128,65 +128,132 @@ export default function Home() {
         {/* 1. HERO SECTION                                                          */}
         {/* ========================================================================= */}
         <section className="mx-auto max-w-7xl px-5 pt-12 pb-16 sm:px-8 sm:pt-20 lg:px-12 lg:pb-24">
-          <div className="text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1 mb-6 text-xs font-semibold uppercase tracking-[0.24em] text-primary">
-              <Sparkles size={14} className="text-primary animate-pulse" />
-              <span>Plataforma Definitiva para Mesas de RPG d20</span>
+          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,0.82fr)] lg:gap-16">
+            <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1 text-xs font-semibold uppercase tracking-[0.24em] text-primary">
+                <Sparkles size={14} className="text-primary" />
+                <span>Um universo inteiro, na sua mesa</span>
+              </div>
+
+              <h1 className="font-display text-4xl font-black leading-[1.08] tracking-tight text-foreground sm:text-5xl xl:text-6xl">
+                <SplitText
+                  text="O Códice dos Heróis."
+                  tag="span"
+                  className="block text-foreground"
+                  textAlign="inherit"
+                  splitType="words"
+                  trigger="load"
+                  effect="rise"
+                  delay={60}
+                  duration={0.9}
+                  staggerFrom="start"
+                />
+                <SplitText
+                  text="A Sala de Guerra do Mestre."
+                  tag="span"
+                  className="mt-2 block text-primary"
+                  textAlign="inherit"
+                  splitType="words"
+                  trigger="load"
+                  effect="rise"
+                  delay={330}
+                  duration={0.9}
+                  staggerFrom="start"
+                />
+              </h1>
+
+              <p className="mx-auto mt-6 max-w-xl font-journal text-lg leading-relaxed text-foreground/80 sm:text-xl lg:mx-0 lg:text-2xl">
+                Toda campanha merece mais que uma planilha. Reúna personagens, jornadas e encontros em um só lugar — feito para quem vive cada rolagem.
+              </p>
+
+              <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
+                <Link
+                  href="/registro"
+                  className="interactive-lift flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-primary bg-primary px-7 font-cinzel text-sm font-bold uppercase tracking-wider text-primary-foreground shadow-xl shadow-primary/30 transition hover:brightness-110 active:scale-95 sm:w-auto"
+                >
+                  <ShinyText trigger="hover" color="#f5e3b0" shineColor="#fffbe8" speed={2.1} shineWidth={34} glow={0.3}>
+                    Começar Minha Jornada
+                  </ShinyText>
+                  <ArrowRight size={16} />
+                </Link>
+                <Link
+                  href="/login"
+                  className="flex min-h-12 w-full items-center justify-center rounded-xl border border-primary/30 bg-secondary/80 px-6 font-cinzel text-xs font-bold uppercase tracking-wider text-foreground transition hover:bg-primary/15 active:scale-95 sm:w-auto"
+                >
+                  Já Tenho uma Mesa
+                </Link>
+              </div>
+
+              <p className="mt-4 font-journal text-xs italic text-muted-foreground sm:text-sm">
+                Gratuito para começar · Sem downloads · Em qualquer tela
+              </p>
+
+              <div className="mx-auto mt-9 grid max-w-xl grid-cols-3 border-t border-primary/20 pt-5 text-center lg:mx-0 lg:text-left">
+                <div>
+                  <strong className="block font-display text-2xl text-primary">07</strong>
+                  <span className="font-cinzel text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground sm:text-[10px]">Atributos</span>
+                </div>
+                <div className="border-x border-primary/20">
+                  <strong className="block font-display text-2xl text-primary">19</strong>
+                  <span className="font-cinzel text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground sm:text-[10px]">Perícias</span>
+                </div>
+                <div>
+                  <strong className="block font-display text-2xl text-primary">05</strong>
+                  <span className="font-cinzel text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground sm:text-[10px]">Atmosferas</span>
+                </div>
+              </div>
             </div>
 
-            <div role="heading" aria-level={1} className="font-cinzel text-4xl font-black leading-tight tracking-tight sm:text-6xl lg:text-7xl">
-              <SplitText
-                text="O Códice dos Heróis."
-                tag="span"
-                className="block text-foreground"
-                textAlign="center"
-                splitType="words"
-                trigger="load"
-                effect="rise"
-                delay={60}
-                duration={0.9}
-                staggerFrom="start"
-              />
-              <SplitText
-                text="A Sala de Guerra do Mestre."
-                tag="span"
-                className="mt-1 block text-primary"
-                textAlign="center"
-                splitType="words"
-                trigger="load"
-                effect="rise"
-                delay={330}
-                duration={0.9}
-                staggerFrom="start"
-              />
+            <div className="relative mx-auto w-full max-w-[430px] lg:ml-auto">
+              <div aria-hidden="true" className="absolute inset-8 rounded-full border border-primary/10" />
+              <div aria-hidden="true" className="absolute inset-14 rounded-full border border-dashed border-primary/15" />
+              <div className="hero-folio bracket-corners relative overflow-hidden rounded-[1.75rem] border border-primary/30 p-4 shadow-[0_30px_90px_rgba(0,0,0,0.55)] sm:p-5">
+                <div aria-hidden="true" className="hero-etching pointer-events-none absolute inset-0" />
+                <div className="relative z-10 flex items-center justify-between gap-3">
+                  <span className="flex items-center gap-2 font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)]" />
+                    Crônica em aberto
+                  </span>
+                  <span className="font-mono text-[10px] tracking-widest text-muted-foreground">VOL. 01</span>
+                </div>
+
+                <div className="relative mt-4 flex min-h-[310px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-primary/20 bg-[#090b0e]/75 px-6 py-8 text-center">
+                  <div aria-hidden="true" className="hero-etching pointer-events-none absolute inset-0 opacity-50" />
+                  <div aria-hidden="true" className="absolute inset-5 rounded-full border border-primary/15" />
+                  <div aria-hidden="true" className="absolute inset-10 rounded-full border border-dashed border-primary/15" />
+                  <div className="relative z-10 flex flex-col items-center">
+                    <span className="mb-5 font-cinzel text-[9px] font-bold uppercase tracking-[0.28em] text-primary/80">
+                      O despertar da lenda
+                    </span>
+                    <div className="mb-5 flex h-24 w-24 items-center justify-center rounded-full border border-primary/40 bg-primary/10 shadow-[0_0_45px_rgba(216,155,56,0.16)]">
+                      <Image src="/ambar-vulcanico.svg" alt="" width={72} height={72} className="h-[4.5rem] w-[4.5rem]" />
+                    </div>
+                    <h2 className="font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl">
+                      Escreva sua
+                      <span className="mt-1 block text-primary">próxima lenda.</span>
+                    </h2>
+                    <p className="mt-3 max-w-[15rem] font-journal text-sm italic leading-relaxed text-muted-foreground">
+                      Heróis, relíquias e destinos reunidos nas páginas da sua campanha.
+                    </p>
+                  </div>
+                  <span className="absolute bottom-3 right-4 font-mono text-[8px] tracking-[0.2em] text-primary/50">GRIMORIUM · D20</span>
+                </div>
+
+                <div className="relative z-10 mt-4 flex items-center justify-between gap-3 border-t border-primary/20 pt-4">
+                  <div>
+                    <span className="block font-cinzel text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Um mundo para lembrar</span>
+                    <strong className="mt-1 block font-journal text-sm italic text-foreground">Cada detalhe, na sua mão.</strong>
+                  </div>
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
+                    <Dices size={22} />
+                  </div>
+                </div>
+              </div>
+              <div className="absolute -left-5 top-24 z-20 hidden items-center gap-2 rounded-xl border border-primary/30 bg-[#111217]/95 px-3 py-2 shadow-xl sm:flex">
+                <Flame size={15} className="text-primary" />
+                <span className="font-cinzel text-[9px] font-bold uppercase tracking-wider text-foreground">Sua mesa, viva</span>
+              </div>
             </div>
-
-            <p className="mt-6 font-journal text-lg sm:text-2xl leading-relaxed text-foreground/80 max-w-2xl mx-auto italic">
-              Diga adeus às planilhas frias e anotações perdidas. Grimorium combina um
-              <strong> códice vivo e tátil</strong> para aventureiros com um <strong>painel de combate em tempo real</strong> para narradores.
-            </p>
-
-            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link
-                href="/registro"
-                className="interactive-lift flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-primary bg-primary px-7 font-cinzel text-sm font-bold uppercase tracking-wider text-primary-foreground shadow-xl shadow-primary/30 transition hover:brightness-110 active:scale-95"
-              >
-                <ShinyText trigger="hover" color="#f5e3b0" shineColor="#fffbe8" speed={2.1} shineWidth={34} glow={0.3}>
-                  Começar Minha Jornada
-                </ShinyText>
-                <ArrowRight size={16} />
-              </Link>
-              <Link
-                href="/login"
-                className="flex min-h-12 w-full sm:w-auto items-center justify-center rounded-xl border border-primary/30 bg-secondary/80 px-6 font-cinzel text-xs font-bold uppercase tracking-wider text-foreground hover:bg-primary/15 transition active:scale-95"
-              >
-                Já Tenho uma Mesa (Entrar)
-              </Link>
-            </div>
-
-            <p className="mt-4 font-journal text-xs sm:text-sm italic text-muted-foreground">
-              Totalmente gratuito · Sem downloads · Funciona em smartphones, tablets e desktop
-            </p>
           </div>
 
           {/* ========================================================================= */}

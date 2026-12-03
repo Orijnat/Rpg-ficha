@@ -628,6 +628,22 @@
     box-shadow: 2px 2px 6px -1px var(--theme-accent-glow);
   }
 
+  .hero-folio {
+    background:
+      radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 58%),
+      linear-gradient(145deg, #191710 0%, #111319 56%, #090b0e 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .hero-etching {
+    background-image:
+      linear-gradient(rgba(216, 155, 56, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(216, 155, 56, 0.1) 1px, transparent 1px);
+    background-size: 30px 30px;
+    mask-image: radial-gradient(ellipse at center, #000 0%, transparent 76%);
+    opacity: 0.22;
+  }
+
   /* Efeito de expansão dos cantos no hover */
   .bracket-corners:hover::before {
     border-color: color-mix(in srgb, var(--primary) 85%, white);
