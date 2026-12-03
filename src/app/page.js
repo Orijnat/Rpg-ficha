@@ -42,13 +42,32 @@ export default function Home() {
   useGSAP(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.utils.toArray(".section-reveal").forEach((el) => {
-      gsap.from(el, {
-        y: 52,
-        opacity: 0,
-        duration: 0.85,
-        ease: "power3.out",
-        scrollTrigger: { trigger: el, start: "top 84%", once: true },
-      });
+      gsap.fromTo(
+        el,
+        {
+          x: 28,
+          rotationY: -8,
+          rotationX: 1,
+          scale: 0.992,
+          opacity: 0.92,
+          transformPerspective: 1400,
+          transformOrigin: "left center",
+        },
+        {
+          x: 0,
+          rotationY: 0,
+          rotationX: 0,
+          scale: 1,
+          opacity: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            end: "top 46%",
+            scrub: 0.65,
+          },
+        },
+      );
     });
   }, { scope: rootRef });
 
