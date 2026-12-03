@@ -136,7 +136,7 @@ export default function ClassFormModal({ isOpen, classe = null, onClose, onSave 
         role="dialog"
         aria-modal="true"
         aria-label={isEdit ? "Editar classe" : "Nova classe"}
-        className="custom-scroll flex max-h-[92vh] w-full max-w-2xl flex-col overflow-y-auto rounded-2xl border border-amber-500/40 bg-zinc-950 p-5 shadow-2xl"
+        className="custom-scroll flex max-h-[92vh] w-full max-w-2xl flex-col overflow-y-auto rounded-2xl border border-[var(--theme-accent)]/55 ring-1 ring-inset ring-[var(--theme-accent)]/20 bg-zinc-950 p-5 shadow-2xl"
       >
         <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
           <div className="flex items-center gap-2.5">

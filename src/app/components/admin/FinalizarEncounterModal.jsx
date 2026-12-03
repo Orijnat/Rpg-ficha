@@ -197,7 +197,7 @@ function FinalizeBody({ dialogRef, submittingRef, encounter, combatants, reward,
       role="dialog"
       aria-modal="true"
       aria-labelledby="finalizar-encontro-title"
-      className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-amber-500/30 bg-card shadow-2xl shadow-black/70"
+      className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--theme-accent)]/55 ring-1 ring-inset ring-[var(--theme-accent)]/20 bg-card shadow-2xl shadow-black/70"
       onClick={(event) => event.stopPropagation()}
     >
       {/* Cabeçalho */}

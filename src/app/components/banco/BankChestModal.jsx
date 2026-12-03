@@ -66,7 +66,7 @@ function ChestDialog({ slotIndex, slot, inventory, onClose, onDeposit, onWithdra
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md" role="presentation" onClick={onClose}>
       <div
-        className="relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-[#6b5a3e]/60 bg-[#16120d] text-[#f1e7d2] shadow-2xl shadow-black/80"
+        className="relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-[var(--theme-accent)]/55 ring-1 ring-inset ring-[var(--theme-accent)]/20 bg-[#16120d] text-[#f1e7d2] shadow-2xl shadow-black/80"
         role="dialog"
         aria-modal="true"
         aria-labelledby="bank-chest-modal-title"

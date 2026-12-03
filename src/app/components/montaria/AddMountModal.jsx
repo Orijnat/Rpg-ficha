@@ -85,7 +85,7 @@ function AddMountDialog({ onClose, onAdd }) {
     >
       <form
         onSubmit={handleSubmit}
-        className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#6b5a3e]/60 bg-[#16120d] text-[#f1e7d2] shadow-2xl shadow-black/80"
+        className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--theme-accent)]/55 ring-1 ring-inset ring-[var(--theme-accent)]/20 bg-[#16120d] text-[#f1e7d2] shadow-2xl shadow-black/80"
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-mount-modal-title"

@@ -168,7 +168,7 @@ export default function EncounterParticipantsModal({ isOpen, onClose, encounter,
         role="dialog"
         aria-modal="true"
         aria-labelledby="alocar-participantes-title"
-        className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-primary/40 bg-card shadow-2xl shadow-black/70"
+        className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[var(--theme-accent)]/55 ring-1 ring-inset ring-[var(--theme-accent)]/20 bg-card shadow-2xl shadow-black/70"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Cabeçalho */}
