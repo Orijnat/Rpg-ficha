@@ -48,7 +48,39 @@ function LoginForm() {
 
   return (
     <AuthScaffold>
-    <div className="relative w-full max-w-md py-4">
+    <div className="mx-auto grid min-h-[100svh] w-full max-w-6xl items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(25rem,0.82fr)] lg:gap-16 lg:py-12">
+      <section aria-labelledby="login-intro-title" className="hidden max-w-xl lg:block">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[var(--theme-accent)]/25 bg-[var(--theme-accent)]/[0.06] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#d9b66f]">
+          <Sparkles size={13} />
+          Crônicas do Destino
+        </div>
+        <h1
+          id="login-intro-title"
+          className="mt-7 max-w-lg text-4xl font-semibold leading-[1.15] tracking-wide text-[#f5efdf] xl:text-5xl"
+          style={{ fontFamily: "Cinzel, serif" }}
+        >
+          Toda grande lenda começa com um <span className="text-[var(--theme-accent)]">portal.</span>
+        </h1>
+        <p className="mt-5 max-w-md text-lg leading-relaxed text-[#cbb288]" style={{ fontFamily: "Crimson Text, serif" }}>
+          Reúna seu grupo, prepare suas crônicas e retorne ao mundo que sua mesa está construindo.
+        </p>
+
+        <div className="mt-9 flex max-w-md items-center gap-4 border-t border-[var(--theme-accent)]/20 pt-6">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--theme-accent)]/30 bg-[#17130e]/80 text-xl text-[var(--theme-accent)] shadow-[0_0_24px_rgba(216,155,56,0.12)]">
+            ᚠ
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#e7d4ae]" style={{ fontFamily: "Cinzel, serif" }}>
+              Seu mundo, preservado
+            </p>
+            <p className="mt-1 text-sm leading-relaxed text-[#9f8968]" style={{ fontFamily: "Crimson Text, serif" }}>
+              Personagens, campanhas e histórias reunidos em um só grimório.
+            </p>
+          </div>
+        </div>
+      </section>
+
+    <div className="relative w-full max-w-md justify-self-center py-4">
       {/* Moldura de Runas — brilho pulsante ao redor do card */}
       <div className="absolute -inset-[2px] rounded-2xl opacity-70 blur-[1px] animate-[runeGlow_4s_ease-in-out_infinite]"
         style={{
@@ -160,7 +192,7 @@ function LoginForm() {
 
           {/* Mensagem de Erro */}
           {error && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-red-800/40 bg-red-950/30 px-3.5 py-3 text-xs text-red-300/90 shadow-inner">
+            <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-lg border border-red-800/40 bg-red-950/30 px-3.5 py-3 text-xs text-red-300/90 shadow-inner">
               <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-400/80" />
               <span style={{ fontFamily: "Crimson Text, serif" }}>{error}</span>
             </div>
@@ -170,6 +202,7 @@ function LoginForm() {
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label
+                htmlFor="login-identifier"
                 className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#b59a6e]"
                 style={{ fontFamily: "Cinzel, serif" }}
               >
@@ -180,7 +213,9 @@ function LoginForm() {
                   <User size={15} />
                 </span>
                 <input
+                  id="login-identifier"
                   type="text"
+                  autoComplete="username"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="Usuário ou e-mail"
@@ -193,6 +228,7 @@ function LoginForm() {
 
             <div>
               <label
+                htmlFor="login-password"
                 className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#b59a6e]"
                 style={{ fontFamily: "Cinzel, serif" }}
               >
@@ -203,7 +239,9 @@ function LoginForm() {
                   <Lock size={15} />
                 </span>
                 <input
+                  id="login-password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -214,7 +252,8 @@ function LoginForm() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#6b5a3e] transition hover:text-[var(--theme-accent)]"
+                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                  className="absolute inset-y-0 right-0 flex items-center rounded-r-lg pr-3.5 text-[#6b5a3e] transition hover:text-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--theme-accent)]"
                 >
                   {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
@@ -286,6 +325,7 @@ function LoginForm() {
           50% { opacity: 0.7; }
         }
       `}</style>
+    </div>
     </div>
     </AuthScaffold>
   );
