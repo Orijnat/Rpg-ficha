@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useLenis } from "lenis/react";
 import SplitText from "../components/react-bits/SplitText";
 import ShinyText from "../components/react-bits/ShinyText";
 import SpotlightCard from "../components/react-bits/SpotlightCard";
@@ -38,6 +39,17 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState("player"); // "player" | "master"
   const [demoRoll, setDemoRoll] = useState(null);
   const rootRef = useRef(null);
+  const lenis = useLenis();
+
+  useEffect(() => {
+    if (!lenis) return undefined;
+
+    const syncScrollTrigger = () => ScrollTrigger.update();
+    lenis.on("scroll", syncScrollTrigger);
+    ScrollTrigger.refresh();
+
+    return () => lenis.off("scroll", syncScrollTrigger);
+  }, [lenis]);
 
   useGSAP(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
