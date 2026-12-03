@@ -48,39 +48,8 @@ function LoginForm() {
 
   return (
     <AuthScaffold>
-    <div className="mx-auto grid min-h-[100svh] w-full max-w-6xl items-center gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(25rem,0.82fr)] lg:gap-16 lg:py-12">
-      <section aria-labelledby="login-intro-title" className="hidden max-w-xl lg:block">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[var(--theme-accent)]/25 bg-[var(--theme-accent)]/[0.06] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#d9b66f]">
-          <Sparkles size={13} />
-          Crônicas do Destino
-        </div>
-        <h1
-          id="login-intro-title"
-          className="mt-7 max-w-lg text-4xl font-semibold leading-[1.15] tracking-wide text-[#f5efdf] xl:text-5xl"
-          style={{ fontFamily: "Cinzel, serif" }}
-        >
-          Toda grande lenda começa com um <span className="text-[var(--theme-accent)]">portal.</span>
-        </h1>
-        <p className="mt-5 max-w-md text-lg leading-relaxed text-[#cbb288]" style={{ fontFamily: "Crimson Text, serif" }}>
-          Reúna seu grupo, prepare suas crônicas e retorne ao mundo que sua mesa está construindo.
-        </p>
-
-        <div className="mt-9 flex max-w-md items-center gap-4 border-t border-[var(--theme-accent)]/20 pt-6">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--theme-accent)]/30 bg-[#17130e]/80 text-xl text-[var(--theme-accent)] shadow-[0_0_24px_rgba(216,155,56,0.12)]">
-            ᚠ
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#e7d4ae]" style={{ fontFamily: "Cinzel, serif" }}>
-              Seu mundo, preservado
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-[#9f8968]" style={{ fontFamily: "Crimson Text, serif" }}>
-              Personagens, campanhas e histórias reunidos em um só grimório.
-            </p>
-          </div>
-        </div>
-      </section>
-
-    <div className="relative w-full max-w-md justify-self-center py-4">
+    <div className="mx-auto flex min-h-[100svh] w-full max-w-lg items-center justify-center px-4 py-8 sm:px-6">
+    <div className="relative w-full max-w-md py-4">
       {/* Moldura de Runas — brilho pulsante ao redor do card */}
       <div className="absolute -inset-[2px] rounded-2xl opacity-70 blur-[1px] animate-[runeGlow_4s_ease-in-out_infinite]"
         style={{
@@ -89,9 +58,9 @@ function LoginForm() {
       />
 
       {/* Card Principal — Pergaminho */}
-      <div className="auth-shell-card relative overflow-hidden rounded-2xl border border-[#6b5a3e]/60 shadow-[0_0_60px_rgba(214,154,61,0.15),0_20px_60px_rgba(0,0,0,0.5)]"
+      <div className="auth-shell-card relative overflow-hidden rounded-[1.75rem] border border-[#b99458]/35 shadow-[0_0_80px_rgba(214,154,61,0.14),0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl"
         style={{
-          background: "linear-gradient(170deg, #1e1a14 0%, #16120d 30%, #1a1510 60%, #13100c 100%)",
+          background: "linear-gradient(145deg, rgba(35,29,20,0.96) 0%, rgba(19,16,12,0.98) 52%, rgba(29,23,16,0.96) 100%)",
         }}
       >
         {/* Textura de Pergaminho */}
@@ -125,7 +94,7 @@ function LoginForm() {
           <circle cx="19" cy="19" r="1.5" fill="currentColor" opacity="0.5" />
         </svg>
 
-        <div className="relative z-10 px-7 py-8 sm:px-10 sm:py-10">
+        <div className="relative z-10 px-6 py-8 sm:px-10 sm:py-10">
           {/* Selo / Emblema animado */}
           <div className="auth-shell-emblem mx-auto mb-6 flex flex-col items-center">
             <div className="relative">
@@ -203,13 +172,13 @@ function LoginForm() {
             <div>
               <label
                 htmlFor="login-identifier"
-                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#b59a6e]"
+                className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d0b77f]"
                 style={{ fontFamily: "Cinzel, serif" }}
               >
                 Nome de Aventureiro
               </label>
               <div className="group relative">
-                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#6b5a3e] transition group-focus-within:text-[var(--theme-accent)]">
+                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-[#987c4d] transition-colors group-focus-within:text-[#f0c66f]">
                   <User size={15} />
                 </span>
                 <input
@@ -220,7 +189,7 @@ function LoginForm() {
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="Usuário ou e-mail"
                   required
-                  className="w-full rounded-lg border border-[#4a3d2a]/60 bg-[#0f0d0a]/60 py-2.5 pl-10 pr-3.5 text-sm text-[#f1e7d2] placeholder-[#6b5a3e]/50 shadow-inner transition-all focus:border-[var(--theme-accent)]/60 focus:bg-[#0f0d0a]/80 focus:outline-none focus:ring-1 focus:ring-[var(--theme-accent)]/30 focus:shadow-[0_0_12px_rgba(214,154,61,0.08)]"
+                  className="h-12 w-full rounded-xl border border-[#78603a]/45 bg-[#090806]/55 pl-11 pr-4 text-sm text-[#fff5df] placeholder-[#927d5c]/65 shadow-inner shadow-black/20 transition-all hover:border-[#a48148]/60 focus:border-[#e1b45e] focus:bg-[#090806]/80 focus:outline-none focus:ring-2 focus:ring-[#d69a3d]/20 focus:shadow-[0_0_22px_rgba(214,154,61,0.12)]"
                   style={{ fontFamily: "Crimson Text, serif", fontSize: "15px" }}
                 />
               </div>
@@ -229,13 +198,13 @@ function LoginForm() {
             <div>
               <label
                 htmlFor="login-password"
-                className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-[#b59a6e]"
+                className="mb-2 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d0b77f]"
                 style={{ fontFamily: "Cinzel, serif" }}
               >
                 Palavra-Passe
               </label>
               <div className="group relative">
-                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#6b5a3e] transition group-focus-within:text-[var(--theme-accent)]">
+                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-[#987c4d] transition-colors group-focus-within:text-[#f0c66f]">
                   <Lock size={15} />
                 </span>
                 <input
@@ -246,14 +215,14 @@ function LoginForm() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full rounded-lg border border-[#4a3d2a]/60 bg-[#0f0d0a]/60 py-2.5 pl-10 pr-10 text-sm text-[#f1e7d2] placeholder-[#6b5a3e]/50 shadow-inner transition-all focus:border-[var(--theme-accent)]/60 focus:bg-[#0f0d0a]/80 focus:outline-none focus:ring-1 focus:ring-[var(--theme-accent)]/30 focus:shadow-[0_0_12px_rgba(214,154,61,0.08)]"
+                  className="h-12 w-full rounded-xl border border-[#78603a]/45 bg-[#090806]/55 pl-11 pr-11 text-sm text-[#fff5df] placeholder-[#927d5c]/65 shadow-inner shadow-black/20 transition-all hover:border-[#a48148]/60 focus:border-[#e1b45e] focus:bg-[#090806]/80 focus:outline-none focus:ring-2 focus:ring-[#d69a3d]/20 focus:shadow-[0_0_22px_rgba(214,154,61,0.12)]"
                   style={{ fontFamily: "Crimson Text, serif", fontSize: "15px" }}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                  className="absolute inset-y-0 right-0 flex items-center rounded-r-lg pr-3.5 text-[#6b5a3e] transition hover:text-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--theme-accent)]"
+                  className="absolute inset-y-0 right-0 flex items-center rounded-r-xl px-4 text-[#987c4d] transition-colors hover:text-[#f0c66f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#d69a3d]"
                 >
                   {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
@@ -264,11 +233,10 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading}
-              className="group relative mt-7 flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-lg border border-[var(--theme-accent)]/50 py-3 text-sm font-semibold tracking-wider transition-all hover:border-[var(--theme-accent)] hover:shadow-[0_0_24px_rgba(214,154,61,0.2)] active:scale-[0.98] disabled:opacity-50"
+              className="group relative mt-7 flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl border border-[#f1cb78]/70 py-3.5 text-sm font-bold tracking-[0.12em] text-[#25190a] shadow-[0_8px_24px_rgba(214,154,61,0.16)] transition-all hover:-translate-y-0.5 hover:border-[#ffe3a0] hover:shadow-[0_12px_30px_rgba(214,154,61,0.28)] active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f1cb78] focus-visible:ring-offset-2 focus-visible:ring-offset-[#17130e] disabled:cursor-wait disabled:opacity-60"
               style={{
                 fontFamily: "Cinzel, serif",
-                background: "linear-gradient(135deg, #2a2018 0%, #3d2e1a 50%, #2a2018 100%)",
-                color: "#f0d9a0",
+                background: "linear-gradient(135deg, #e0b75f 0%, #f5d992 48%, #c58a36 100%)",
               }}
             >
               {/* Brilho no hover */}
