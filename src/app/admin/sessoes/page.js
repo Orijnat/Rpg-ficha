@@ -14,6 +14,7 @@ import {
   LoaderCircle,
   NotebookPen,
   Plus,
+  Search,
   Save,
   Sparkles,
   Trash2,
@@ -30,6 +31,12 @@ import {
   updateCharacterOnBackend,
   updateGameSession,
 } from "../../../lib/api";
+import {
+  filterCampaignSessions,
+  getSessionTemplate,
+  matchesSearchTerm,
+  SESSION_TEMPLATES,
+} from "../../../lib/campaignTools";
 import { useAuth } from "../../context/AuthContext";
 
 const ESTADO_SESSAO = {
@@ -104,6 +111,7 @@ export default function AdminSessoesPage() {
   const [campaigns, setCampaigns] = useState([]);
   const [selectedCampaignId, setSelectedCampaignId] = useState("");
   const [sessoes, setSessoes] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
@@ -112,6 +120,7 @@ export default function AdminSessoesPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [sessionNum, setSessionNum] = useState(1);
   const [sessionTitle, setSessionTitle] = useState("");
+  const [sessionTemplateId, setSessionTemplateId] = useState("");
   const [sessionDate, setSessionDate] = useState("");
   const [cenas, setCenas] = useState([
     { id: "c-1", titulo: "", descricao: "", concluido: false },
@@ -155,8 +164,23 @@ export default function AdminSessoesPage() {
   const removerObjetivo = (id) =>
     setObjetivos((prev) => prev.filter((objetivo) => objetivo.id !== id));
 
+  const handleSessionTemplateChange = (templateId) => {
+    setSessionTemplateId(templateId);
+    const template = getSessionTemplate(templateId);
+    if (!template) {
+      setSessionTitle("");
+      setCenas([criarCenaVazia()]);
+      setObjetivos([criarObjetivoVazio()]);
+      return;
+    }
+
+    setSessionTitle(template.titulo);
+    setCenas(template.cenas.map((cena) => ({ ...criarCenaVazia(), ...cena })));
+    setObjetivos(template.objetivos.map((texto) => ({ ...criarObjetivoVazio(), texto })));
+  };
+
   // Exclusão
-  const [sessionToDeleteIndex, setSessionToDeleteIndex] = useState(null);
+  const [sessionToDeleteId, setSessionToDeleteId] = useState(null);
   const [sessionToCloseId, setSessionToCloseId] = useState(null);
   const [xpConfirm, setXpConfirm] = useState(null);
   const [distributingXpId, setDistributingXpId] = useState(null);
@@ -173,6 +197,11 @@ export default function AdminSessoesPage() {
     })),
     recompensas: session.dadosExtras?.recompensas || {},
   });
+
+  const filteredSessions = useMemo(
+    () => filterCampaignSessions(sessoes, searchQuery),
+    [sessoes, searchQuery]
+  );
 
   useEffect(() => {
     if (!isMaster) return;
@@ -247,6 +276,7 @@ export default function AdminSessoesPage() {
         token
       );
       setSessionTitle("");
+      setSessionTemplateId("");
       setSessionDate("");
       setResumoPosJogo("");
       setRecompensaXp(250);
@@ -340,7 +370,9 @@ export default function AdminSessoesPage() {
     }
   };
 
-  const toggleObjective = async (sessionIndex, objId) => {
+  const toggleObjective = async (sessionId, objId) => {
+    const sessionIndex = sessoes.findIndex((session) => session.id === sessionId);
+    if (sessionIndex < 0) return;
     const updated = [...sessoes];
     const sessao = { ...updated[sessionIndex] };
     sessao.objetivos = sessao.objetivos.map((o) =>
@@ -362,24 +394,30 @@ export default function AdminSessoesPage() {
   };
 
   const deleteSession = async () => {
-    if (sessionToDeleteIndex == null) return;
-    const session = sessoes[sessionToDeleteIndex];
+    if (!sessionToDeleteId) return;
+    const session = sessoes.find((item) => item.id === sessionToDeleteId);
+    if (!session) {
+      setSessionToDeleteId(null);
+      return;
+    }
     try {
       await deleteGameSession(session.id, token);
-      setSessionToDeleteIndex(null);
+      setSessionToDeleteId(null);
       setSuccessMsg("Sessão removida.");
       await loadCampaign(selectedCampaignId);
     } catch (err) {
       setError(err.message);
-      setSessionToDeleteIndex(null);
+      setSessionToDeleteId(null);
     }
   };
 
   const timelineGroups = useMemo(() => {
     const events = [];
     for (const sessao of sessoes) {
+      const sessionMatches = matchesSearchTerm([sessao.titulo, sessao.numero, sessao.resumo], searchQuery);
       for (const ev of sessao.dadosExtras?.registro || []) {
         if (!ev?.timestamp || !ev?.evento) continue;
+        if (searchQuery.trim() && !sessionMatches && !matchesSearchTerm([ev.autor, ev.evento], searchQuery)) continue;
         const date = new Date(ev.timestamp);
         if (Number.isNaN(date.getTime())) continue;
         events.push({
@@ -403,7 +441,7 @@ export default function AdminSessoesPage() {
       byDay.get(key).items.push(ev);
     }
     return groups;
-  }, [sessoes]);
+  }, [sessoes, searchQuery]);
 
   if (!isMaster) return null;
 
@@ -426,7 +464,10 @@ export default function AdminSessoesPage() {
           {campaigns.length > 0 && (
             <select
               value={selectedCampaignId}
-              onChange={(e) => setSelectedCampaignId(e.target.value)}
+              onChange={(e) => {
+                setSelectedCampaignId(e.target.value);
+                setSearchQuery("");
+              }}
               className="h-10 rounded-lg border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
             >
               {campaigns.map((c) => (
@@ -481,11 +522,48 @@ export default function AdminSessoesPage() {
         </div>
       )}
 
+      {selectedCampaignId && (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative min-w-0 flex-1">
+            <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <label htmlFor="campaign-session-search" className="sr-only">Buscar sessões e registros da campanha</label>
+            <input
+              id="campaign-session-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar sessões, cenas, objetivos ou registros..."
+              className="min-h-11 w-full rounded-lg border border-border bg-input-background pl-9 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary"
+            />
+          </div>
+          <span role="status" className="text-xs text-muted-foreground">
+            {filteredSessions.length} de {sessoes.length} sessões
+          </span>
+        </div>
+      )}
+
       {/* Planejar Nova Sessão */}
       {isCreating && (
         <Card className="border-2 border-primary/40">
           <SectionHeader title="Planejar Próxima Sessão" icon={<Calendar size={16} />} />
           <form onSubmit={handleSaveNewSession} className="mt-4 space-y-4">
+            <div>
+              <label htmlFor="campaign-session-template" className="block text-xs font-bold uppercase text-muted-foreground">
+                Começar com um modelo
+              </label>
+              <select
+                id="campaign-session-template"
+                value={sessionTemplateId}
+                onChange={(e) => handleSessionTemplateChange(e.target.value)}
+                className="mt-1 min-h-10 w-full rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary sm:max-w-sm"
+              >
+                <option value="">Sessão em branco</option>
+                {SESSION_TEMPLATES.map((template) => (
+                  <option key={template.id} value={template.id}>{template.label}</option>
+                ))}
+              </select>
+            </div>
+
             <div className="grid gap-4 sm:grid-cols-[100px_1fr_180px]">
               <div>
                 <label className="block text-xs font-bold uppercase text-muted-foreground">
@@ -667,8 +745,12 @@ export default function AdminSessoesPage() {
           {timelineGroups.length === 0 ? (
             <Card className="py-12 text-center text-muted-foreground">
               <History size={28} className="mx-auto text-primary opacity-40 mb-2" />
-              <p className="font-serif text-base text-foreground font-bold">Nada registrado por aqui ainda.</p>
-              <p className="mt-1 text-xs">Encerrar sessões, concluir objetivos e criar sessões geram entradas na linha do tempo.</p>
+              <p className="font-serif text-base text-foreground font-bold">
+                {searchQuery.trim() ? "Nenhum registro corresponde à busca." : "Nada registrado por aqui ainda."}
+              </p>
+              <p className="mt-1 text-xs">
+                {searchQuery.trim() ? "Tente outro termo ou pesquise pelo título da sessão." : "Encerrar sessões, concluir objetivos e criar sessões geram entradas na linha do tempo."}
+              </p>
             </Card>
           ) : (
             timelineGroups.map((group) => (
@@ -704,14 +786,18 @@ export default function AdminSessoesPage() {
       {/* Lista de Sessões */}
       {view === "sessoes" && (
       <div className="space-y-4">
-        {sessoes.length === 0 ? (
+        {filteredSessions.length === 0 ? (
           <Card className="py-12 text-center text-muted-foreground">
             <Calendar size={28} className="mx-auto text-primary opacity-40 mb-2" />
-            <p className="font-serif text-base text-foreground font-bold">Nenhuma sessão registrada nesta campanha.</p>
-            <p className="mt-1 text-xs">Clique no botão acima para planejar o próximo capítulo.</p>
+            <p className="font-serif text-base text-foreground font-bold">
+              {sessoes.length === 0 ? "Nenhuma sessão registrada nesta campanha." : "Nenhuma sessão corresponde à busca."}
+            </p>
+            <p className="mt-1 text-xs">
+              {sessoes.length === 0 ? "Clique no botão acima para planejar o próximo capítulo." : "Tente outro título, cena, objetivo ou registro."}
+            </p>
           </Card>
         ) : (
-          sessoes.map((sessao, sIdx) => {
+          filteredSessions.map((sessao, sIdx) => {
             const objsConcluidos = (sessao.objetivos || []).filter((o) => o.concluido).length;
             const totalObjs = (sessao.objetivos || []).length;
 
@@ -752,7 +838,7 @@ export default function AdminSessoesPage() {
                     )}
                     <button
                       type="button"
-                      onClick={() => setSessionToDeleteIndex(sIdx)}
+                      onClick={() => setSessionToDeleteId(sessao.id)}
                       className="rounded p-1 text-muted-foreground hover:text-destructive"
                       title="Excluir sessão"
                     >
@@ -788,7 +874,7 @@ export default function AdminSessoesPage() {
                         <button
                           key={obj.id}
                           type="button"
-                          onClick={() => toggleObjective(sIdx, obj.id)}
+                          onClick={() => toggleObjective(sessao.id, obj.id)}
                           className={`w-full flex items-center gap-2 rounded-lg border p-2 text-left text-xs transition ${
                             obj.concluido
                               ? "border-emerald-500/40 bg-emerald-950/20 text-emerald-300 line-through"
@@ -880,11 +966,11 @@ export default function AdminSessoesPage() {
 
       {/* Confirmação de Exclusão */}
       <ConfirmDialog
-        isOpen={sessionToDeleteIndex != null}
+        isOpen={Boolean(sessionToDeleteId)}
         title="Excluir registro da sessão?"
         message="O planejamento, cenas e checklist de objetivos serão removidos do diário da campanha."
         onConfirm={deleteSession}
-        onCancel={() => setSessionToDeleteIndex(null)}
+        onCancel={() => setSessionToDeleteId(null)}
       />
     </div>
   );

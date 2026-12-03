@@ -8,6 +8,7 @@ import {
   FileText,
   Lock,
   Plus,
+  Search,
   Save,
   Scroll,
   Sparkles,
@@ -24,6 +25,7 @@ import {
   updateCampaignNote,
 } from "../../../lib/api";
 import { useAuth } from "../../context/AuthContext";
+import { filterCampaignNotes, getNoteTemplate, NOTE_TEMPLATES } from "../../../lib/campaignTools";
 
 export default function AdminNotasPage() {
   const { token, isMaster } = useAuth();
@@ -31,6 +33,7 @@ export default function AdminNotasPage() {
   const [campaigns, setCampaigns] = useState([]);
   const [selectedCampaignId, setSelectedCampaignId] = useState("");
   const [notes, setNotes] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
@@ -41,6 +44,7 @@ export default function AdminNotasPage() {
   const [novoConteudo, setNovoConteudo] = useState("");
   const [novoTipo, setNovoTipo] = useState("anotacao");
   const [novaPrivada, setNovaPrivada] = useState(true);
+  const [noteTemplateId, setNoteTemplateId] = useState("");
 
   // Edição
   const [editingNote, setEditingNote] = useState(null);
@@ -97,6 +101,7 @@ export default function AdminNotasPage() {
       );
       setNovoTitulo("");
       setNovoConteudo("");
+      setNoteTemplateId("");
       setIsCreating(false);
       setSuccessMsg("Nota registrada com sucesso.");
       loadNotes(selectedCampaignId);
@@ -140,6 +145,24 @@ export default function AdminNotasPage() {
     }
   };
 
+  const handleNoteTemplateChange = (templateId) => {
+    setNoteTemplateId(templateId);
+    const template = getNoteTemplate(templateId);
+    if (!template) {
+      setNovoTitulo("");
+      setNovoConteudo("");
+      setNovoTipo("anotacao");
+      setNovaPrivada(true);
+      return;
+    }
+    setNovoTitulo(template.titulo);
+    setNovoConteudo(template.conteudo);
+    setNovoTipo(template.tipo);
+    setNovaPrivada(template.privada);
+  };
+
+  const filteredNotes = filterCampaignNotes(notes, searchQuery);
+
   if (!isMaster) return null;
 
   return (
@@ -161,7 +184,10 @@ export default function AdminNotasPage() {
           {campaigns.length > 0 && (
             <select
               value={selectedCampaignId}
-              onChange={(e) => setSelectedCampaignId(e.target.value)}
+              onChange={(e) => {
+                setSelectedCampaignId(e.target.value);
+                setSearchQuery("");
+              }}
               className="h-10 rounded-lg border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
             >
               {campaigns.map((c) => (
@@ -193,17 +219,55 @@ export default function AdminNotasPage() {
         </div>
       )}
 
+      {!loading && notes.length > 0 && (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative min-w-0 flex-1">
+            <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <label htmlFor="campaign-note-search" className="sr-only">Buscar notas da campanha</label>
+            <input
+              id="campaign-note-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar por título, conteúdo ou tipo..."
+              className="min-h-11 w-full rounded-lg border border-border bg-input-background pl-9 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary"
+            />
+          </div>
+          <span role="status" className="text-xs text-muted-foreground">
+            {filteredNotes.length} de {notes.length} notas
+          </span>
+        </div>
+      )}
+
       {/* Formulário de Criação */}
       {isCreating && (
         <Card className="border-2 border-primary/40">
           <SectionHeader title="Criar Registro Narrativo" icon={<FileText size={16} />} />
           <form onSubmit={handleCreateNote} className="mt-4 space-y-4">
+            <div>
+              <label htmlFor="campaign-note-template" className="block text-xs font-bold uppercase text-muted-foreground">
+                Começar com um modelo
+              </label>
+              <select
+                id="campaign-note-template"
+                value={noteTemplateId}
+                onChange={(e) => handleNoteTemplateChange(e.target.value)}
+                className="mt-1 min-h-10 w-full rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary sm:max-w-sm"
+              >
+                <option value="">Nota em branco</option>
+                {NOTE_TEMPLATES.map((template) => (
+                  <option key={template.id} value={template.id}>{template.label}</option>
+                ))}
+              </select>
+            </div>
+
             <div className="grid gap-4 sm:grid-cols-[1.5fr_1fr_1fr]">
               <div>
-                <label className="block text-xs font-bold uppercase text-muted-foreground">
+                <label htmlFor="campaign-note-title" className="block text-xs font-bold uppercase text-muted-foreground">
                   Título da Nota
                 </label>
                 <input
+                  id="campaign-note-title"
                   type="text"
                   value={novoTitulo}
                   onChange={(e) => setNovoTitulo(e.target.value)}
@@ -213,10 +277,11 @@ export default function AdminNotasPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase text-muted-foreground">
+                <label htmlFor="campaign-note-type" className="block text-xs font-bold uppercase text-muted-foreground">
                   Tipo de Registro
                 </label>
                 <select
+                  id="campaign-note-type"
                   value={novoTipo}
                   onChange={(e) => setNovoTipo(e.target.value)}
                   className="mt-1 min-h-10 w-full rounded border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
@@ -234,6 +299,7 @@ export default function AdminNotasPage() {
                 <button
                   type="button"
                   onClick={() => setNovaPrivada(!novaPrivada)}
+                  aria-label={novaPrivada ? "Nota privada; clique para tornar pública" : "Nota pública; clique para tornar privada"}
                   className={`mt-1 flex min-h-10 w-full items-center justify-center gap-2 rounded border px-3 text-xs font-bold uppercase transition ${
                     novaPrivada
                       ? "border-rose-500/40 bg-rose-950/30 text-rose-300"
@@ -247,10 +313,11 @@ export default function AdminNotasPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase text-muted-foreground">
+              <label htmlFor="campaign-note-content" className="block text-xs font-bold uppercase text-muted-foreground">
                 Conteúdo do Texto
               </label>
               <textarea
+                id="campaign-note-content"
                 rows={5}
                 required
                 value={novoConteudo}
@@ -288,9 +355,15 @@ export default function AdminNotasPage() {
           <p className="font-serif text-base text-foreground font-bold">Nenhuma nota cadastrada nesta campanha.</p>
           <p className="mt-1 text-xs">Crie pistas, cartas ou anotações secretas no botão acima.</p>
         </Card>
+      ) : filteredNotes.length === 0 ? (
+        <Card className="py-10 text-center text-muted-foreground">
+          <Search size={24} aria-hidden="true" className="mx-auto mb-2 text-primary opacity-50" />
+          <p className="font-serif text-base font-bold text-foreground">Nenhuma nota corresponde à busca.</p>
+          <p className="mt-1 text-xs">Tente outro título, conteúdo ou tipo de registro.</p>
+        </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {notes.map((note) => {
+        <div id="campaign-notes-list" className="grid gap-4 md:grid-cols-2">
+          {filteredNotes.map((note) => {
             const isEditing = editingNote?.id === note.id;
 
             return (
