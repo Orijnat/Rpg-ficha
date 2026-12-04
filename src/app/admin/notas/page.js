@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   BookOpen,
+  Download,
   Eye,
   EyeOff,
   FileText,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { Card, EditableSelect, EditableText, SectionHeader } from "../../components/ui";
 import ConfirmDialog from "../../components/admin/ConfirmDialog";
+import CampaignNoteEditor, { CampaignNotePreview } from "../../components/admin/CampaignNoteDocument";
 import {
   createCampaignNote,
   deleteCampaignNote,
@@ -119,6 +121,9 @@ export default function AdminNotasPage() {
       setError("O conteúdo da nota não pode ficar vazio.");
       return;
     }
+    if (editingNote.originalPrivada && !editingNote.privada && !window.confirm("Esta nota ficará visível para os jogadores da campanha. Deseja publicar?")) {
+      return;
+    }
     setError("");
     try {
       await updateCampaignNote(
@@ -168,6 +173,30 @@ export default function AdminNotasPage() {
     setNovaPrivada(template.privada);
   };
 
+  const downloadNoteMarkdown = (note) => {
+    if (note.privada && !window.confirm("Este documento contém conteúdo privado. O arquivo será baixado neste dispositivo; continue apenas se for seguro.")) {
+      return;
+    }
+    const title = note.titulo?.trim() || "Sem título";
+    const fileName = title
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase("pt-BR")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 80) || "nota";
+    const markdown = `# ${title}\n\n${note.conteudo || ""}\n`;
+    const file = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${fileName}.md`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   const filteredNotes = filterCampaignNotes(notes, searchQuery);
 
   if (!isMaster) return null;
@@ -177,13 +206,13 @@ export default function AdminNotasPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b-2 border-primary/40 pb-4">
         <div>
           <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">
-            Câmara do Mestre · Segredos & Handouts
+            Arquivo do Mestre · Documentos & Segredos
           </span>
           <h1 className="mt-1 font-serif text-3xl font-black uppercase tracking-wider text-foreground">
-            Notas Públicas & Privadas
+            Documentos da Campanha
           </h1>
           <p className="text-xs text-muted-foreground">
-            Protegidas por filtragem estrita no servidor: segredos nunca são transmitidos a jogadores.
+            Escreva, organize e exporte suas notas. A visibilidade continua protegida pelo servidor; conteúdo privado não é enviado aos jogadores.
           </p>
         </div>
 
@@ -208,7 +237,7 @@ export default function AdminNotasPage() {
           <button
             type="button"
             onClick={() => setIsCreating(!isCreating)}
-            className="flex min-h-10 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-bold uppercase tracking-wider text-primary-foreground hover:brightness-110 active:scale-95 shadow-md shadow-primary/20"
+            className="flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-bold uppercase tracking-wider text-primary-foreground hover:brightness-110 active:scale-95 shadow-md shadow-primary/20"
           >
             <Plus size={14} /> Nova Nota
           </button>
@@ -300,7 +329,7 @@ export default function AdminNotasPage() {
 
               <div>
                 <label className="block text-xs font-bold uppercase text-muted-foreground">
-                  Privacidade Server-Side
+                  Quem pode ler
                 </label>
                 <EditableSelect
                   label="Privacidade da nota"
@@ -319,18 +348,19 @@ export default function AdminNotasPage() {
               </div>
             </div>
 
-            <div>
-              <span className="block text-xs font-bold uppercase text-muted-foreground">
-                Conteúdo do Texto
-              </span>
-              <EditableText
-                label="Conteúdo do Texto"
-                multiline
+            <div className="space-y-2">
+              <span className="block text-xs font-bold uppercase text-muted-foreground">Documento</span>
+              <CampaignNoteEditor
+                id="new-campaign-note"
                 value={novoConteudo}
                 onChange={setNovoConteudo}
-                placeholder="Escreva a pista, os segredos ou o relato..."
-                className="mt-1 w-full rounded border border-border bg-input-background p-3 text-sm text-foreground outline-none focus:border-primary"
+                placeholder="# Título da seção\n\nRegistre pistas, locais, personagens e acontecimentos..."
               />
+              <p className={`rounded-lg border px-3 py-2 text-xs ${novaPrivada ? "border-rose-500/25 bg-rose-950/15 text-rose-200" : "border-emerald-500/25 bg-emerald-950/15 text-emerald-200"}`}>
+                {novaPrivada
+                  ? "Privada: somente o autor e o mestre podem ler este documento."
+                  : "Pública: todos os participantes da campanha poderão ler este documento."}
+              </p>
             </div>
 
             <div className="flex justify-end gap-2">
@@ -410,10 +440,10 @@ export default function AdminNotasPage() {
                     <button
                       type="button"
                       onClick={() => setNoteToDelete(note)}
-                      className="rounded p-1 text-muted-foreground hover:text-destructive"
-                      title="Excluir nota"
+                      className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      aria-label={`Excluir nota ${note.titulo || "Sem título"}`}
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={16} aria-hidden="true" />
                     </button>
                   </div>
 
@@ -425,14 +455,12 @@ export default function AdminNotasPage() {
                         onChange={(value) => setEditingNote({ ...editingNote, titulo: value })}
                         className="w-full rounded border border-border bg-input-background px-2 py-1 text-xs text-foreground outline-none focus:border-primary"
                       />
-                      <EditableText
-                        label="Conteúdo da nota"
-                        multiline
+                      <CampaignNoteEditor
+                        id={`campaign-note-${editingNote.id}`}
                         value={editingNote.conteudo}
                         onChange={(value) => setEditingNote({ ...editingNote, conteudo: value })}
-                        className="w-full rounded border border-border bg-input-background p-2 text-xs text-foreground outline-none focus:border-primary"
                       />
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <EditableSelect
                           label="Privacidade da nota"
                           value={editingNote.privada ? "privada" : "publica"}
@@ -459,12 +487,15 @@ export default function AdminNotasPage() {
                           </button>
                         </div>
                       </div>
+                      <p className={`rounded-lg border px-3 py-2 text-xs ${editingNote.privada ? "border-rose-500/25 bg-rose-950/15 text-rose-200" : "border-emerald-500/25 bg-emerald-950/15 text-emerald-200"}`}>
+                        {editingNote.privada
+                          ? "Privada: somente o autor e o mestre podem ler este documento."
+                          : "Pública: todos os participantes da campanha poderão ler este documento."}
+                      </p>
                     </form>
                   ) : (
                     <div className="mt-3">
-                      <p className="whitespace-pre-wrap font-serif text-xs leading-relaxed text-foreground/90">
-                        {note.conteudo}
-                      </p>
+                      <CampaignNotePreview content={note.conteudo} className="max-h-64 overflow-y-auto" />
                     </div>
                   )}
                 </div>
@@ -473,8 +504,16 @@ export default function AdminNotasPage() {
                   <div className="mt-4 flex justify-end border-t border-border/60 pt-2">
                     <button
                       type="button"
-                      onClick={() => setEditingNote(note)}
-                      className="text-xs text-primary hover:underline font-semibold"
+                      onClick={() => downloadNoteMarkdown(note)}
+                      className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-semibold text-muted-foreground transition hover:bg-primary/10 hover:text-foreground"
+                      aria-label={`Baixar ${note.titulo || "nota"} como Markdown`}
+                    >
+                      <Download size={14} aria-hidden="true" /> Exportar .md
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingNote({ ...note, originalPrivada: note.privada })}
+                      className="flex min-h-11 items-center rounded-lg px-3 text-xs font-semibold text-primary hover:bg-primary/10 hover:underline"
                     >
                       Editar Nota
                     </button>
