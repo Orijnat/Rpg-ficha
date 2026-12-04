@@ -17,6 +17,7 @@ import {
   logoutUser,
 } from "../../lib/api";
 import { getUserFromToken, normalizeProfile, isJwtExpired } from "../../lib/jwt";
+import { isCharacterOwnedBy } from "../../lib/characterOwnership";
 
 const AuthContext = createContext(null);
 
@@ -181,8 +182,20 @@ export function AuthProvider({ children }) {
     const data = await loginUser({ login: identifier, password });
     setUser(data.user);
     setToken(data.token);
+    setInspectError(null);
 
-    let allChars = data.characters || [];
+    // Evita exibir a ficha da sessão anterior enquanto os heróis da campanha carregam.
+    const ownChars = Array.isArray(data.characters) ? data.characters : [];
+    setCharacters(ownChars);
+    const firstChar = ownChars[0];
+    setActiveCharacterId(firstChar?.id ?? null);
+    if (firstChar) {
+      window.sessionStorage.setItem("rpg_current_char_id", firstChar.id);
+    } else {
+      window.sessionStorage.removeItem("rpg_current_char_id");
+    }
+
+    const allChars = [...ownChars];
     const isMasterUser = data.user?.perfil === "mestre" || data.user?.role === "master";
     if (isMasterUser) {
       try {
@@ -199,18 +212,6 @@ export function AuthProvider({ children }) {
       }
     }
     setCharacters(allChars);
-
-    // O mestre nunca é jogado na ficha de um herói de terceiros: seleciona apenas do
-    // que é dele (data.characters, retorno do login). Jogadores não têm heróis de terceiros na lista.
-    const ownChars = data.characters || [];
-    if (ownChars.length > 0) {
-      const firstChar = ownChars[0];
-      setActiveCharacterId(firstChar.id);
-      window.sessionStorage.setItem("rpg_current_char_id", firstChar.id);
-    } else {
-      setActiveCharacterId(null);
-      window.sessionStorage.removeItem("rpg_current_char_id");
-    }
 
     return data;
   };
@@ -349,7 +350,7 @@ export function AuthProvider({ children }) {
 
   const stopInspecting = () => {
     setInspectError(null);
-    const myChar = characters.find((c) => c.userId === user?.id);
+    const myChar = characters.find((character) => isCharacterOwnedBy(character, user));
     if (myChar) {
       setActiveCharacterId(myChar.id);
       if (typeof window !== "undefined") {
@@ -376,8 +377,10 @@ export function AuthProvider({ children }) {
   const isMaster = profileInfo.isMaster;
   const isPlayer = profileInfo.isPlayer;
   const activeCharacter = characters.find((c) => c.id === activeCharacterId) || null;
-  const playerCharacters = isMaster ? characters.filter((c) => c.userId !== user?.id && !c.__npc) : [];
-  const isInspecting = Boolean(isMaster && activeCharacter && activeCharacter.userId !== user?.id);
+  const playerCharacters = isMaster
+    ? characters.filter((character) => !isCharacterOwnedBy(character, user) && !character.__npc)
+    : [];
+  const isInspecting = Boolean(isMaster && activeCharacter && !isCharacterOwnedBy(activeCharacter, user));
 
   const value = {
     user,

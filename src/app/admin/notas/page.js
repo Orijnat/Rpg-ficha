@@ -11,7 +11,6 @@ import {
   Search,
   Save,
   Scroll,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import { Card, EditableSelect, EditableText, SectionHeader } from "../../components/ui";
@@ -33,6 +32,7 @@ export default function AdminNotasPage() {
   const [campaigns, setCampaigns] = useState([]);
   const [selectedCampaignId, setSelectedCampaignId] = useState("");
   const [notes, setNotes] = useState([]);
+  const [selectedNoteId, setSelectedNoteId] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -67,13 +67,29 @@ export default function AdminNotasPage() {
   }, [isMaster, token]);
 
   const loadNotes = async (campId) => {
-    if (!campId) return;
+    if (!campId) {
+      setNotes([]);
+      setSelectedNoteId(null);
+      setLoading(false);
+      return [];
+    }
     setLoading(true);
+    setError("");
     try {
       const data = await listCampaignNotes(campId, token);
-      setNotes(Array.isArray(data) ? data : []);
+      const loadedNotes = Array.isArray(data) ? data : [];
+      setNotes(loadedNotes);
+      setSelectedNoteId((currentId) => (
+        currentId && loadedNotes.some((note) => String(note.id) === String(currentId))
+          ? currentId
+          : loadedNotes[0]?.id ?? null
+      ));
+      return loadedNotes;
     } catch (err) {
       setError(err.message);
+      setNotes([]);
+      setSelectedNoteId(null);
+      return [];
     } finally {
       setLoading(false);
     }
@@ -108,7 +124,7 @@ export default function AdminNotasPage() {
       setNoteTemplateId("");
       setIsCreating(false);
       setSuccessMsg("Nota registrada com sucesso.");
-      loadNotes(selectedCampaignId);
+      await loadNotes(selectedCampaignId);
     } catch (err) {
       setError(err.message);
     }
@@ -198,80 +214,91 @@ export default function AdminNotasPage() {
   };
 
   const filteredNotes = filterCampaignNotes(notes, searchQuery);
+  const selectedNote = filteredNotes.find((note) => String(note.id) === String(selectedNoteId))
+    || filteredNotes[0]
+    || null;
+  const privateNotesCount = notes.filter((note) => note.privada).length;
+  const publicNotesCount = notes.length - privateNotesCount;
 
   if (!isMaster) return null;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b-2 border-primary/40 pb-4">
-        <div>
-          <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">
-            Arquivo do Mestre · Documentos & Segredos
-          </span>
-          <h1 className="mt-1 font-serif text-3xl font-black uppercase tracking-wider text-foreground">
-            Documentos da Campanha
-          </h1>
-          <p className="text-xs text-muted-foreground">
-            Escreva, organize e exporte suas notas. A visibilidade continua protegida pelo servidor; conteúdo privado não é enviado aos jogadores.
-          </p>
-        </div>
+    <div className="space-y-5">
+      <header className="relative overflow-hidden rounded-3xl border border-primary/25 bg-gradient-to-br from-card via-card/95 to-primary/10 p-5 shadow-[0_20px_55px_rgba(0,0,0,0.28)] sm:p-7">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
+              <Scroll size={14} aria-hidden="true" /> Arquivo do Mestre
+            </div>
+            <h1 className="font-serif text-3xl font-black tracking-tight text-foreground sm:text-4xl">
+              Documentos da campanha
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
+              Reúna pistas, registros e segredos em um espaço de escrita feito para a sua mesa.
+              A visibilidade privada continua protegida pelo servidor.
+            </p>
+          </div>
 
-        <div className="flex items-center gap-2">
-          {campaigns.length > 0 && (
-            <select
-              value={selectedCampaignId}
-              onChange={(e) => {
-                setSelectedCampaignId(e.target.value);
-                setSearchQuery("");
+          <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
+            {campaigns.length > 0 && (
+              <label className="min-w-0 flex-1 sm:min-w-56">
+                <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Campanha ativa</span>
+                <select
+                  value={selectedCampaignId}
+                  onChange={(event) => {
+                    setSelectedCampaignId(event.target.value);
+                    setSearchQuery("");
+                    setEditingNote(null);
+                    setIsCreating(false);
+                    setSelectedNoteId(null);
+                  }}
+                  className="min-h-11 w-full rounded-xl border border-border bg-input-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  {campaigns.map((campaign) => (
+                    <option key={campaign.id} value={campaign.id}>{campaign.nome}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button
+              type="button"
+              disabled={!selectedCampaignId}
+              onClick={() => {
+                setIsCreating((current) => !current);
+                setEditingNote(null);
               }}
-              className="h-10 rounded-lg border border-border bg-input-background px-3 text-xs text-foreground outline-none focus:border-primary"
+              className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:self-end"
             >
-              {campaigns.map((c) => (
-                <option key={c.id} value={c.id}>
-                  Campanha: {c.nome}
-                </option>
-              ))}
-            </select>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setIsCreating(!isCreating)}
-            className="flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-bold uppercase tracking-wider text-primary-foreground hover:brightness-110 active:scale-95 shadow-md shadow-primary/20"
-          >
-            <Plus size={14} /> Nova Nota
-          </button>
+              <Plus size={16} aria-hidden="true" /> {isCreating ? "Fechar editor" : "Novo documento"}
+            </button>
+          </div>
         </div>
-      </div>
+
+        <div className="relative mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className="rounded-2xl border border-border/70 bg-background/45 px-4 py-3">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Documentos</span>
+            <span className="mt-1 block font-serif text-2xl font-bold text-foreground">{notes.length}</span>
+          </div>
+          <div className="rounded-2xl border border-rose-500/20 bg-rose-950/10 px-4 py-3">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-rose-200/75">Privados</span>
+            <span className="mt-1 block font-serif text-2xl font-bold text-rose-200">{privateNotesCount}</span>
+          </div>
+          <div className="col-span-2 rounded-2xl border border-emerald-500/20 bg-emerald-950/10 px-4 py-3 sm:col-span-1">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-200/75">Compartilhados</span>
+            <span className="mt-1 block font-serif text-2xl font-bold text-emerald-200">{publicNotesCount}</span>
+          </div>
+        </div>
+      </header>
 
       {successMsg && (
-        <div className="border border-emerald-500/40 bg-emerald-950/20 p-3 text-sm text-emerald-300">
+        <div role="status" className="rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-3 text-sm text-emerald-300">
           {successMsg}
         </div>
       )}
       {error && (
-        <div className="border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive-foreground">
+        <div role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive-foreground">
           {error}
-        </div>
-      )}
-
-      {!loading && notes.length > 0 && (
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative min-w-0 flex-1">
-            <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <label htmlFor="campaign-note-search" className="sr-only">Buscar notas da campanha</label>
-            <input
-              id="campaign-note-search"
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar por título, conteúdo ou tipo..."
-              className="min-h-11 w-full rounded-lg border border-border bg-input-background pl-9 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary"
-            />
-          </div>
-          <span role="status" className="text-xs text-muted-foreground">
-            {filteredNotes.length} de {notes.length} notas
-          </span>
         </div>
       )}
 
@@ -382,146 +409,193 @@ export default function AdminNotasPage() {
         </Card>
       )}
 
-      {/* Lista de Notas */}
-      {loading ? (
-        <div className="py-8 text-center text-xs text-muted-foreground">Carregando notas da campanha...</div>
-      ) : notes.length === 0 ? (
-        <Card className="py-12 text-center text-muted-foreground">
-          <BookOpen size={28} className="mx-auto text-primary opacity-40 mb-2" />
-          <p className="font-serif text-base text-foreground font-bold">Nenhuma nota cadastrada nesta campanha.</p>
-          <p className="mt-1 text-xs">Crie pistas, cartas ou anotações secretas no botão acima.</p>
-        </Card>
-      ) : filteredNotes.length === 0 ? (
-        <Card className="py-10 text-center text-muted-foreground">
-          <Search size={24} aria-hidden="true" className="mx-auto mb-2 text-primary opacity-50" />
-          <p className="font-serif text-base font-bold text-foreground">Nenhuma nota corresponde à busca.</p>
-          <p className="mt-1 text-xs">Tente outro título, conteúdo ou tipo de registro.</p>
-        </Card>
-      ) : (
-        <div id="campaign-notes-list" className="grid gap-4 md:grid-cols-2">
-          {filteredNotes.map((note) => {
-            const isEditing = editingNote?.id === note.id;
-
-            return (
-              <Card
-                key={note.id}
-                className={`flex flex-col justify-between border-2 transition ${
-                  note.privada
-                    ? "border-rose-500/25 bg-rose-950/5 hover:border-rose-500/40"
-                    : "border-primary/25 bg-secondary/30 hover:border-primary/50"
-                }`}
-              >
+      {!isCreating && (
+        <div className="grid gap-4 lg:grid-cols-[minmax(15rem,0.8fr)_minmax(0,1.8fr)]">
+          <aside aria-label="Biblioteca de documentos" className="overflow-hidden rounded-2xl border border-border/80 bg-card/80 shadow-lg">
+            <div className="border-b border-border/70 p-4">
+              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <div className="flex items-start justify-between gap-3 border-b border-border/80 pb-2">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <strong className="font-serif text-base font-bold text-foreground">
-                          {note.titulo || "Sem título"}
-                        </strong>
-                        <span
-                          className={`rounded px-1.5 py-0.2 text-[10px] font-bold uppercase tracking-wider ${
-                            note.privada
-                              ? "border border-rose-500/40 bg-rose-950/40 text-rose-300"
-                              : "border border-emerald-500/40 bg-emerald-950/40 text-emerald-300"
-                          }`}
-                        >
-                          {note.privada ? "Privada" : "Pública"}
-                        </span>
-                        <span className="rounded border border-border bg-black/40 px-1.5 py-0.2 text-[10px] uppercase text-muted-foreground">
-                          {note.tipo}
-                        </span>
-                      </div>
-                      <span className="text-[10px] text-muted-foreground">
-                        Autor: {note.autor?.username || "Mestre"} ·{" "}
-                        {new Date(note.updated_at || note.updatedAt).toLocaleDateString("pt-BR")}
-                      </span>
-                    </div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Biblioteca</p>
+                  <h2 className="mt-1 font-serif text-lg font-bold text-foreground">Seus documentos</h2>
+                </div>
+                <span className="rounded-full border border-border bg-background/60 px-2.5 py-1 text-xs text-muted-foreground">
+                  {filteredNotes.length} / {notes.length}
+                </span>
+              </div>
+              <div className="relative mt-4">
+                <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <label htmlFor="campaign-note-search" className="sr-only">Buscar documentos</label>
+                <input
+                  id="campaign-note-search"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Buscar título, conteúdo ou tipo"
+                  className="min-h-11 w-full rounded-xl border border-border bg-input-background pl-9 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-primary"
+                />
+              </div>
+            </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setNoteToDelete(note)}
-                      className="flex h-11 w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                      aria-label={`Excluir nota ${note.titulo || "Sem título"}`}
-                    >
+            <div id="campaign-notes-list" className="max-h-[34rem] space-y-1 overflow-y-auto p-2" aria-live="polite">
+              {loading ? (
+                <p role="status" className="px-3 py-8 text-center text-sm text-muted-foreground">Carregando documentos...</p>
+              ) : filteredNotes.length === 0 ? (
+                <div className="px-3 py-8 text-center">
+                  {notes.length === 0 ? <BookOpen size={24} aria-hidden="true" className="mx-auto mb-2 text-primary/70" /> : <Search size={22} aria-hidden="true" className="mx-auto mb-2 text-primary/70" />}
+                  <p className="font-serif text-sm font-bold text-foreground">
+                    {notes.length === 0 ? "Ainda não há documentos" : "Nenhum resultado"}
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                    {notes.length === 0 ? "Crie uma nota para registrar pistas e acontecimentos." : "Tente buscar por outro termo."}
+                  </p>
+                </div>
+              ) : filteredNotes.map((note) => {
+                const isSelected = String(selectedNote?.id) === String(note.id);
+                const isPrivate = Boolean(note.privada);
+                const updatedAt = new Date(note.updated_at || note.updatedAt || note.created_at || note.createdAt);
+                const dateLabel = Number.isNaN(updatedAt.getTime()) ? "Data indisponível" : updatedAt.toLocaleDateString("pt-BR");
+                return (
+                  <button
+                    key={note.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      setSelectedNoteId(note.id);
+                      setEditingNote(null);
+                    }}
+                    className={`w-full rounded-xl border p-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      isSelected
+                        ? "border-primary/50 bg-primary/10 shadow-[inset_3px_0_0_var(--primary)]"
+                        : "border-transparent bg-background/30 hover:border-border hover:bg-background/70"
+                    }`}
+                  >
+                    <span className="flex items-start gap-3">
+                      <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${isPrivate ? "bg-rose-500/10 text-rose-300" : "bg-emerald-500/10 text-emerald-300"}`}>
+                        {isPrivate ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-serif text-sm font-bold text-foreground">{note.titulo || "Sem título"}</span>
+                        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                          <span>{note.tipo || "anotação"}</span><span aria-hidden="true">·</span><span>{dateLabel}</span>
+                        </span>
+                        <span className={`mt-2 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold ${isPrivate ? "border-rose-500/25 text-rose-200" : "border-emerald-500/25 text-emerald-200"}`}>
+                          {isPrivate ? "Somente mestre" : "Compartilhado"}
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+
+          <section aria-label="Documento selecionado" className="min-h-[28rem] overflow-hidden rounded-2xl border border-border/80 bg-card/80 shadow-lg">
+            {loading ? (
+              <div role="status" className="flex min-h-[28rem] items-center justify-center p-6 text-sm text-muted-foreground">Carregando documento...</div>
+            ) : editingNote ? (
+              <form onSubmit={handleUpdateNote} className="space-y-5 p-4 sm:p-6">
+                <div className="flex flex-col gap-2 border-b border-border/70 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Modo de edição</p>
+                    <h2 className="mt-1 font-serif text-xl font-bold text-foreground">Editar documento</h2>
+                  </div>
+                  <button type="button" onClick={() => setEditingNote(null)} className="min-h-11 rounded-xl border border-border px-4 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground">Cancelar edição</button>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <EditableText
+                    label="Título do documento"
+                    value={editingNote.titulo}
+                    onChange={(value) => setEditingNote({ ...editingNote, titulo: value })}
+                    className="min-h-11 w-full rounded-xl border border-border bg-input-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  />
+                  <EditableSelect
+                    label="Tipo de documento"
+                    value={editingNote.tipo || "anotacao"}
+                    onChange={(value) => setEditingNote({ ...editingNote, tipo: value })}
+                    options={[
+                      { value: "anotacao", label: "Anotação" },
+                      { value: "diario", label: "Diário de campanha" },
+                      { value: "handout", label: "Handout / pista" },
+                    ]}
+                    className="min-h-11 w-full rounded-xl border border-border bg-input-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  />
+                </div>
+                <CampaignNoteEditor
+                  id={`campaign-note-${editingNote.id}`}
+                  value={editingNote.conteudo}
+                  onChange={(value) => setEditingNote({ ...editingNote, conteudo: value })}
+                />
+                <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                  <EditableSelect
+                    label="Visibilidade"
+                    value={editingNote.privada ? "privada" : "publica"}
+                    onChange={(value) => setEditingNote({ ...editingNote, privada: value === "privada" })}
+                    options={[
+                      { value: "privada", label: "Privada — somente mestre" },
+                      { value: "publica", label: "Compartilhada com jogadores" },
+                    ]}
+                    className="min-h-11 w-full rounded-xl border border-border bg-input-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  />
+                  <button type="submit" className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:brightness-110">
+                    <Save size={15} aria-hidden="true" /> Salvar alterações
+                  </button>
+                </div>
+                <p className={`rounded-xl border px-3 py-2.5 text-xs leading-5 ${editingNote.privada ? "border-rose-500/25 bg-rose-950/15 text-rose-200" : "border-emerald-500/25 bg-emerald-950/15 text-emerald-200"}`}>
+                  {editingNote.privada
+                    ? "Privado: somente o mestre pode ler este documento."
+                    : "Compartilhado: os participantes da campanha poderão ler este documento."}
+                </p>
+              </form>
+            ) : selectedNote ? (
+              <article className="p-4 sm:p-6">
+                <div className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="mb-3 flex flex-wrap items-center gap-2">
+                      <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${selectedNote.privada ? "border-rose-500/30 bg-rose-950/20 text-rose-200" : "border-emerald-500/30 bg-emerald-950/20 text-emerald-200"}`}>
+                        {selectedNote.privada ? <EyeOff size={13} aria-hidden="true" /> : <Eye size={13} aria-hidden="true" />}
+                        {selectedNote.privada ? "Privado" : "Compartilhado"}
+                      </span>
+                      <span className="rounded-full border border-border bg-background/50 px-2.5 py-1 text-[11px] text-muted-foreground">{selectedNote.tipo || "anotação"}</span>
+                    </div>
+                    <h2 className="break-words font-serif text-2xl font-black text-foreground sm:text-3xl">{selectedNote.titulo || "Sem título"}</h2>
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      Por {selectedNote.autor?.username || "Mestre"} · Atualizado {(() => {
+                        const date = new Date(selectedNote.updated_at || selectedNote.updatedAt || selectedNote.created_at || selectedNote.createdAt);
+                        return Number.isNaN(date.getTime()) ? "sem data" : date.toLocaleDateString("pt-BR");
+                      })()}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    <button type="button" onClick={() => downloadNoteMarkdown(selectedNote)} className="flex min-h-11 items-center gap-2 rounded-xl border border-border px-3 text-xs font-semibold text-muted-foreground transition hover:bg-primary/10 hover:text-foreground" aria-label={`Baixar ${selectedNote.titulo || "nota"} como Markdown`}>
+                      <Download size={15} aria-hidden="true" /> Exportar
+                    </button>
+                    <button type="button" onClick={() => setEditingNote({ ...selectedNote, originalPrivada: selectedNote.privada })} className="min-h-11 rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground transition hover:brightness-110">Editar</button>
+                    <button type="button" onClick={() => setNoteToDelete(selectedNote)} className="flex h-11 w-11 items-center justify-center rounded-xl border border-destructive/25 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive" aria-label={`Excluir documento ${selectedNote.titulo || "Sem título"}`}>
                       <Trash2 size={16} aria-hidden="true" />
                     </button>
                   </div>
-
-                  {isEditing ? (
-                    <form onSubmit={handleUpdateNote} className="mt-3 space-y-3">
-                      <EditableText
-                        label="Título da nota"
-                        value={editingNote.titulo}
-                        onChange={(value) => setEditingNote({ ...editingNote, titulo: value })}
-                        className="w-full rounded border border-border bg-input-background px-2 py-1 text-xs text-foreground outline-none focus:border-primary"
-                      />
-                      <CampaignNoteEditor
-                        id={`campaign-note-${editingNote.id}`}
-                        value={editingNote.conteudo}
-                        onChange={(value) => setEditingNote({ ...editingNote, conteudo: value })}
-                      />
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <EditableSelect
-                          label="Privacidade da nota"
-                          value={editingNote.privada ? "privada" : "publica"}
-                          onChange={(value) => setEditingNote({ ...editingNote, privada: value === "privada" })}
-                          options={[
-                            { value: "privada", label: "Privada para o mestre" },
-                            { value: "publica", label: "Visível aos jogadores" },
-                          ]}
-                          className="rounded border border-border bg-input-background px-2 py-1 text-xs text-foreground"
-                        />
-                        <div className="flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setEditingNote(null)}
-                            className="rounded px-2 py-1 text-xs text-muted-foreground hover:bg-secondary"
-                          >
-                            Cancelar
-                          </button>
-                          <button
-                            type="submit"
-                            className="rounded bg-primary px-3 py-1 text-xs font-bold uppercase text-primary-foreground hover:brightness-110"
-                          >
-                            Salvar
-                          </button>
-                        </div>
-                      </div>
-                      <p className={`rounded-lg border px-3 py-2 text-xs ${editingNote.privada ? "border-rose-500/25 bg-rose-950/15 text-rose-200" : "border-emerald-500/25 bg-emerald-950/15 text-emerald-200"}`}>
-                        {editingNote.privada
-                          ? "Privada: somente o autor e o mestre podem ler este documento."
-                          : "Pública: todos os participantes da campanha poderão ler este documento."}
-                      </p>
-                    </form>
-                  ) : (
-                    <div className="mt-3">
-                      <CampaignNotePreview content={note.conteudo} className="max-h-64 overflow-y-auto" />
-                    </div>
-                  )}
                 </div>
-
-                {!isEditing && (
-                  <div className="mt-4 flex justify-end border-t border-border/60 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => downloadNoteMarkdown(note)}
-                      className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-semibold text-muted-foreground transition hover:bg-primary/10 hover:text-foreground"
-                      aria-label={`Baixar ${note.titulo || "nota"} como Markdown`}
-                    >
-                      <Download size={14} aria-hidden="true" /> Exportar .md
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEditingNote({ ...note, originalPrivada: note.privada })}
-                      className="flex min-h-11 items-center rounded-lg px-3 text-xs font-semibold text-primary hover:bg-primary/10 hover:underline"
-                    >
-                      Editar Nota
-                    </button>
-                  </div>
-                )}
-              </Card>
-            );
-          })}
+                <div className="py-5">
+                  <CampaignNotePreview content={selectedNote.conteudo} className="min-h-[22rem]" />
+                </div>
+                <p className={`rounded-xl border px-3 py-2.5 text-xs leading-5 ${selectedNote.privada ? "border-rose-500/25 bg-rose-950/15 text-rose-200" : "border-emerald-500/25 bg-emerald-950/15 text-emerald-200"}`}>
+                  {selectedNote.privada
+                    ? "Este documento é privado e não aparece para os jogadores."
+                    : "Este documento está compartilhado com os participantes da campanha."}
+                </p>
+              </article>
+            ) : (
+              <div className="flex min-h-[28rem] flex-col items-center justify-center p-8 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary">
+                  <BookOpen size={25} aria-hidden="true" />
+                </div>
+                <h2 className="mt-4 font-serif text-xl font-bold text-foreground">Escolha um documento</h2>
+                <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
+                  Selecione uma nota na biblioteca para ler ou editar. Você também pode criar um documento novo a qualquer momento.
+                </p>
+              </div>
+            )}
+          </section>
         </div>
       )}
 
