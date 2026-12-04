@@ -275,16 +275,12 @@ export default function AdminNotasPage() {
           </div>
         </div>
 
-        <div className="relative mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <div className="rounded-2xl border border-border/70 bg-background/45 px-4 py-3">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Documentos</span>
-            <span className="mt-1 block font-serif text-2xl font-bold text-foreground">{notes.length}</span>
-          </div>
+        <div className="relative mt-6 grid grid-cols-2 gap-2">
           <div className="rounded-2xl border border-rose-500/20 bg-rose-950/10 px-4 py-3">
             <span className="block text-[10px] font-bold uppercase tracking-wider text-rose-200/75">Privados</span>
             <span className="mt-1 block font-serif text-2xl font-bold text-rose-200">{privateNotesCount}</span>
           </div>
-          <div className="col-span-2 rounded-2xl border border-emerald-500/20 bg-emerald-950/10 px-4 py-3 sm:col-span-1">
+          <div className="rounded-2xl border border-emerald-500/20 bg-emerald-950/10 px-4 py-3">
             <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-200/75">Compartilhados</span>
             <span className="mt-1 block font-serif text-2xl font-bold text-emerald-200">{publicNotesCount}</span>
           </div>
