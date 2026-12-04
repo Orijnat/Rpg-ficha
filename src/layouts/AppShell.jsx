@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -20,6 +20,7 @@ import {
   LayoutDashboard,
   Map,
   Package,
+  Search,
   ScrollText,
   Skull,
   Sparkles,
@@ -35,7 +36,16 @@ import Cabecalho from "../app/components/Cabecalho";
 const DiceModal = dynamic(() => import("../app/components/dice/DiceModal"), { ssr: false });
 const DiceFloatingTrigger = dynamic(() => import("../app/components/dice/DiceFloatingTrigger"), { ssr: false });
 
+const normalizeNavigationText = (value) => value
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "")
+  .toLocaleLowerCase("pt-BR");
+
 const PLAYER_NAV_GROUPS = [
+  {
+    label: "Mesa",
+    items: [{ id: "mesa", href: "/mesa", label: "Durante a sessão", icon: <Swords size={16} /> }],
+  },
   {
     label: "Meu herói",
     items: [
@@ -68,6 +78,7 @@ const MASTER_NAV_GROUPS = [
   {
     label: "Mesa",
     items: [
+      { id: "mesa", href: "/mesa", label: "Durante a sessão", icon: <Swords size={16} /> },
       { id: "painel", href: "/admin", label: "Painel", icon: <LayoutDashboard size={16} /> },
       { id: "encontros", href: "/admin/encontros", label: "Encontros", icon: <Swords size={16} /> },
       { id: "mapa-tatico", href: "/mapa-tatico", label: "Mapa Tático", icon: <Map size={16} /> },
@@ -101,6 +112,7 @@ const MASTER_NAV_GROUPS = [
 export default function AppShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [navQuery, setNavQuery] = useState("");
   const {
     isMaster,
     isAuthenticated,
@@ -120,6 +132,19 @@ export default function AppShell({ children }) {
   const hideNavigation = isAuthRoute || isLandingPage || isStandaloneSheet;
   const isMasterNavigation = isMaster && !isInspecting;
   const navGroups = isMasterNavigation ? MASTER_NAV_GROUPS : PLAYER_NAV_GROUPS;
+  const normalizedNavQuery = normalizeNavigationText(navQuery.trim());
+  const visibleNavGroups = normalizedNavQuery
+    ? navGroups
+      .map((group) => {
+        const groupMatches = normalizeNavigationText(group.label).includes(normalizedNavQuery);
+        const items = groupMatches
+          ? group.items
+          : group.items.filter((item) => normalizeNavigationText(`${item.label} ${item.href}`).includes(normalizedNavQuery));
+        return { ...group, items };
+      })
+      .filter((group) => group.items.length > 0)
+    : navGroups;
+  const navResultCount = visibleNavGroups.reduce((count, group) => count + group.items.length, 0);
   const isActiveItem = (item) => item.href === "/admin"
     ? pathname === item.href
     : pathname === item.href || pathname?.startsWith(`${item.href}/`);
@@ -141,6 +166,7 @@ export default function AppShell({ children }) {
         aria-current={active ? "page" : undefined}
         onClick={closeMenu ? (event) => {
           event.currentTarget.closest("nav")?.querySelectorAll("details[open]").forEach((details) => details.removeAttribute("open"));
+          setNavQuery("");
         } : undefined}
         className={`group flex min-h-11 items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 ${
           active
@@ -156,6 +182,49 @@ export default function AppShell({ children }) {
       </Link>
     );
   };
+
+  const renderNavigationSearch = () => (
+    <div className="relative">
+      <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+      <input
+        type="text"
+        value={navQuery}
+        onChange={(event) => setNavQuery(event.target.value)}
+        placeholder="Buscar página ou recurso"
+        aria-label="Buscar página ou recurso na navegação"
+        className="min-h-11 w-full rounded-xl border border-primary/25 bg-background/70 pl-9 pr-10 text-sm text-foreground placeholder:text-muted-foreground/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      />
+      {navQuery && (
+        <button
+          type="button"
+          onClick={() => setNavQuery("")}
+          aria-label="Limpar busca da navegação"
+          className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-primary/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <X size={15} aria-hidden="true" />
+        </button>
+      )}
+      {normalizedNavQuery && (
+        <p aria-live="polite" className="sr-only">
+          {navResultCount} {navResultCount === 1 ? "destino encontrado" : "destinos encontrados"}
+        </p>
+      )}
+    </div>
+  );
+
+  const renderNavigationGroups = (closeMenu = false) => visibleNavGroups.length > 0
+    ? visibleNavGroups.map((group) => (
+      <details key={group.label} open={Boolean(normalizedNavQuery) || activeGroup?.label === group.label} className={`group/nav rounded-xl border p-1.5 ${closeMenu ? "border-border/70 bg-card/60" : "border-border/60 bg-background/25"}`}>
+        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground transition hover:bg-primary/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
+          <span>{group.label}</span>
+          <ChevronDown size={14} className="transition-transform group-open/nav:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="mt-1 space-y-1">
+          {group.items.map((item) => renderNavLink(item, closeMenu))}
+        </div>
+      </details>
+    ))
+    : <p role="status" className="rounded-xl border border-border/70 bg-background/50 px-3 py-4 text-center text-sm text-muted-foreground">Nenhuma página ou recurso encontrado.</p>;
 
   useEffect(() => {
     document.title = "Grimorium";
@@ -227,17 +296,9 @@ export default function AppShell({ children }) {
                 </span>
               </div>
               <div className="space-y-2">
-                {navGroups.map((group) => (
-                  <details key={group.label} open={activeGroup?.label === group.label} className="group/nav rounded-xl border border-border/60 bg-background/25 p-1.5">
-                    <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground transition hover:bg-primary/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
-                      <span>{group.label}</span>
-                      <ChevronDown size={14} className="transition-transform group-open/nav:rotate-180" aria-hidden="true" />
-                    </summary>
-                    <div className="mt-1 space-y-1">
-                      {group.items.map((item) => renderNavLink(item))}
-                    </div>
-                  </details>
-                ))}
+                {renderNavigationSearch()}
+                {normalizedNavQuery && <p className="px-2 text-xs text-muted-foreground">{navResultCount} {navResultCount === 1 ? "destino" : "destinos"}</p>}
+                {renderNavigationGroups()}
                 {isMaster && isInspecting && (
                   <button
                     type="button"
@@ -262,16 +323,9 @@ export default function AppShell({ children }) {
               </summary>
               <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[min(70vh,32rem)] overflow-y-auto rounded-2xl border border-primary/30 bg-background/98 p-3 shadow-2xl backdrop-blur-xl">
                 <div className="space-y-2">
-                  {navGroups.map((group) => (
-                    <details key={group.label} open={activeGroup?.label === group.label} className="group/mobile-nav rounded-xl border border-border/70 bg-card/60 p-1.5">
-                      <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between rounded-lg px-2.5 text-xs font-semibold text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
-                        {group.label}<ChevronDown size={14} className="transition-transform group-open/mobile-nav:rotate-180" aria-hidden="true" />
-                      </summary>
-                      <div className="mt-1 space-y-1">
-                        {group.items.map((item) => renderNavLink(item, true))}
-                      </div>
-                    </details>
-                  ))}
+                  {renderNavigationSearch()}
+                  {normalizedNavQuery && <p className="px-2 text-xs text-muted-foreground">{navResultCount} {navResultCount === 1 ? "destino" : "destinos"}</p>}
+                  {renderNavigationGroups(true)}
                   {isMaster && isInspecting && (
                     <button
                       type="button"

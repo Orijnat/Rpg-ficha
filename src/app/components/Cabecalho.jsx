@@ -17,11 +17,11 @@ export default function Cabecalho() {
   const pathname = usePathname();
   const { data, upd } = useCharacter();
   const { activeThemeObj } = useTheme();
-  const { isMaster, playerCharacters = [], inspectCharacter, activeCharacterId, activeCharacter, loading: authLoading } = useAuth();
+  const { isMaster, isInspecting, playerCharacters = [], inspectCharacter, activeCharacterId, activeCharacter, loading: authLoading } = useAuth();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isHpModalOpen, setIsHpModalOpen] = useState(false);
 
-  const isMasterView = pathname?.startsWith("/admin");
+  const isMasterView = pathname?.startsWith("/admin") || (pathname === "/mesa" && isMaster && !isInspecting);
   const isNpcSheet = Boolean(activeCharacter?.__npc);
 
   return (
