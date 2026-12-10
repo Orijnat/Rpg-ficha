@@ -1,6 +1,23 @@
 # 🧠 Sessão Ativa — Grimorium RPG
 
 
+## 🏕️ 2026-12-10 — Acampamento & Downtime em /quarto (Opção A — commitado/pushado em main)
+- Pedido: "implemente a opcao A" (após consulta sobre nova utilidade para `/quarto`), seguido de "mande para a main".
+- **Novo módulo puro** `src/lib/camp.js` + suíte `src/lib/__tests__/camp.test.mjs` (**10/10 pass**): detecção/consumo de suprimentos/rações (`findSupplyItems`/`consumeSupplyItem`), limpeza de efeitos temporários por tipo de descanso (`clearEffectsOnRest`), reparo de durabilidade (`getRepairableItems`/`repairInventoryItem`/`repairAllInventoryItems`), checklist (`normalizeCampChecklist`/`parseLegacyRoomNotesToChecklist`).
+- **`src/lib/defaultCharacter.js`**: adicionado `dadosExtras.campChecklist: []`.
+- **`src/app/context/CharacterContext.js`**: novos métodos atômicos `applyCampRest`, `repairCampItem`, `repairAllCampItems` usando `commitSheet` + log na campanha (`postItemLog`).
+- **`src/app/quarto/page.js`**: reformulado para **Acampamento & Downtime** — faixa de status (PV/PE/Insanidade/Efeitos/Manutenção/Montarias), descanso com opções (encerrar efeitos temporários, consumir 1 suprimento no longo, cura real de montarias via `listMounts`/`updateMount` substituindo `mountHPMax` legado), seletor de foco de treino no descanso, **Vigília Noturna** (rolagem de Percepção/Sobrevivência no `DiceModal`), **Manutenção & Reparo** + encerramento manual de efeitos, e **Checklist de Preparação da Missão** com importação segura de `data.roomNotes` legado.
+- **`src/layouts/AppShell.jsx` e `src/app/mapa-tatico/page.js`**: rótulo "Quarto" → "Acampamento" (ícone `Flame`; URL `/quarto` mantida).
+- **Validação**: `node --test src/lib/__tests__/camp.test.mjs` **10/10**; suíte `node --test 'src/lib/__tests__/*.test.mjs'` **186/187** (única falha é `mapa-tatico.test.mjs` pré-existente por `lucide-react` ausente sem `node_modules`); `git diff --check` limpo. `npm run lint` e `npm run build` não executados por ausência de `node_modules` neste checkout (`eslint: not found`).
+- Estado: **commitado e pushado em `origin/main`** (`src/app/login/page.jsx` e `docs/PLANO_IMPLEMENTACAO_MELHORIAS.md` pré-existentes mantidos fora do commit). Pendente apenas `npm run lint && npm run build` em ambiente com `node_modules`.
+
+## 🏠 2026-12-10 — Consulta: nova utilidade para a tela /quarto ou remoção (sem código)
+- Pedido: "poderia sugerir uma nova utilidade para a tela de quarto, se nao conseguir algo util poderia removela?"
+- Contexto lido: `src/app/quarto/page.js`, `src/app/components/RestControls.jsx`, `src/layouts/AppShell.jsx`, `src/app/mapa-tatico/page.js`, `src/app/mesa/page.js`, `src/app/personagem/page.js`, `src/app/banco/page.jsx`, `src/app/anotacoes/page.js`, `src/app/montaria/page.js`, `src/app/inventario/page.js`, `src/lib/modifiers.js`, `src/lib/defaultCharacter.js`, `.agents/memory/frontend-artisan.md`.
+- Diagnóstico: atualmente `/quarto` tem apenas `RestControls` (Descanso Curto/Longo) + um `EditableText` ligado a `data.roomNotes` ("Diário do Quarto & Baú de Pertences"), sobrepondo `/anotacoes` e `/banco`; além disso, `quarto/page.js` ainda referencia `data.mountHPMax`/`upd("mountHP")` legado (montarias atuais vivem em `/montaria` via `/api/characters/:id/mounts`).
+- Opções avaliadas para resposta: (1) Transformar `/quarto` em **Acampamento & Downtime** (atividades entre sessões: preparação de loadout/itens, escolha direta de habilidade em treino, consumo de rações/limpeza de `activeEffects` no descanso, reparo/manutenção de equipamentos com durabilidade e cura real da montaria via API) ou **Refúgio / Base do Grupo**; OU (2) **Remover `/quarto`**, movendo `RestControls` para `/personagem` (ou `/mesa`) e migrando/preservando `roomNotes` para não perder texto do jogador.
+- Estado: **nenhum código alterado**; aguardando escolha do usuário entre reformular `/quarto` ou removê-lo.
+
 ## 🗺️ 2026-12-02 — Token do mapa tático com imagem (commitado/pushado)
 - Pedido: permitir atribuir imagens aos botões/tokens dos personagens no mapa tático. Depois: "mande para a main".
 - **Front** `src/app/mapa-tatico/page.js` (`ae55430`): token recebe `imagem` (URL, ≤2048). `addToken` herda avatar de herói/NPC (`avatar`/`dadosExtras.avatar`). Painel do token selecionado: input "Imagem (URL)" + limpar; escolher ícone limpa imagem. Canvas: `<img>` circular absoluta sobre o token, `onError` oculta e cai no ícone. ESLint: 0 erros (3 warnings pré-existentes).

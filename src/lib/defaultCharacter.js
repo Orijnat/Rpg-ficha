@@ -90,6 +90,7 @@ export function createBlankCharacterData() {
       training: [],
       abilities: [],
       levelAbilities: {},
+      campChecklist: [],
     },
   };
 }

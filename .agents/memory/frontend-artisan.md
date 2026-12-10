@@ -184,3 +184,7 @@ UI/UX da Área do Jogador, componentes React 19, Tailwind CSS v4, responsividade
 - `src/components/react-bits/`: componentes vendored (Aurora, SplitText, ShinyText, SpotlightCard), isentos do ESLint; editar com cautela.
 - Landing `/`: hero SplitText rise por palavras (2 linhas, `role="heading" aria-level={1}`), CTAs com ShinyText, pilares em SpotlightCard, seções com ScrollTrigger `.section-reveal`.
 - Regra: vendored code permanece com o padrão original; não "limpar" para o lint do projeto.
+
+## 2026-12-10 — Acampamento & Downtime (/quarto)
+- `src/app/quarto/page.js` reformulado para **Acampamento & Downtime**: resumo rápido de status, descanso com limpeza opcional de `activeEffects`, consumo opcional de 1 suprimento no descanso longo, cura real de montarias via `listMounts`/`updateMount`, seletor direto de foco de treino (`setAbilityTrainingFocus`), Vigília Noturna (`requestRoll` para Percepção/Sobrevivência), Manutenção & Reparo de equipamentos (`repairCampItem`/`repairAllCampItems`) e Checklist de Preparação da Missão (`dadosExtras.campChecklist`) com importação segura de `roomNotes` legado.
+- `src/layouts/AppShell.jsx` e `src/app/mapa-tatico/page.js`: item/widget atualizado para "Acampamento" (`Flame`), mantendo a rota `/quarto`.

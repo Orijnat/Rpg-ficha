@@ -28,7 +28,6 @@ import {
   Zap,
   Crown,
   BookOpen,
-  Home,
   Package,
   FileText,
   Coins,
@@ -77,7 +76,7 @@ const PLAYER_WIDGETS = [
   { id: "anotacoes", label: "Diário", icon: <BookOpen size={14} />, content: <AnotacoesPage /> },
   { id: "mundo", label: "Mundo", icon: <Compass size={14} />, content: <MundoPage /> },
   { id: "banco", label: "Banco", icon: <Coins size={14} />, content: <BancoPage /> },
-  { id: "quarto", label: "Quarto", icon: <Home size={14} />, content: <QuartoPage /> },
+  { id: "quarto", label: "Acampamento", icon: <Flame size={14} />, content: <QuartoPage /> },
   { id: "montaria", label: "Montaria", icon: <Footprints size={14} />, content: <MontariaPage /> },
   { id: "batalha", label: "Log da Batalha", icon: <Swords size={14} />, content: <BattleLogPanel /> },
 ];

@@ -13,6 +13,12 @@ import { ensureCanonicalSkills } from "../../lib/modifiers";
 import { levelUpGate, hitDieMax } from "../../lib/leveling";
 import { addRaceBonus } from "../../lib/races";
 import { applyItemUse, tickActiveEffects } from "../../lib/items";
+import {
+  clearEffectsOnRest,
+  consumeSupplyItem,
+  repairInventoryItem,
+  repairAllInventoryItems,
+} from "../../lib/camp";
 import { useAuth } from "./AuthContext";
 
 // Fichas de monstro abertas pelo mestre (?inspect=<id>&type=npc) trabalham sobre uma
@@ -750,6 +756,114 @@ export function CharacterProvider({ children }) {
     });
   };
 
+  /**
+   * Aplica descanso completo no acampamento em uma única atualização atômica:
+   * PV, PE, Insanidade, consumo opcional de suprimento, limpeza de efeitos e horas de treino.
+   */
+  const applyCampRest = ({
+    hp,
+    peCurrent,
+    insanityCurrent,
+    trainingAbilityId = null,
+    trainingHours = 0,
+    supplyItemId = null,
+    clearEffectsType = null,
+    logMessage = "",
+    logDados = {},
+  } = {}) => {
+    const current = latestData.current;
+    const prevExtras = current.dadosExtras || {};
+    let nextInventory = current.inventory || [];
+    let supplyResult = { ok: false, itemName: null, remainingQty: 0 };
+
+    if (supplyItemId) {
+      supplyResult = consumeSupplyItem(nextInventory, supplyItemId);
+      if (supplyResult.ok) {
+        nextInventory = supplyResult.inventory;
+      }
+    }
+
+    let nextActiveEffects = prevExtras.activeEffects || [];
+    let clearedEffects = [];
+    if (clearEffectsType) {
+      const fx = clearEffectsOnRest(nextActiveEffects, clearEffectsType);
+      nextActiveEffects = fx.activeEffects;
+      clearedEffects = fx.cleared;
+    }
+
+    let nextAbilities = current.abilities || [];
+    let trainedAbilityName = null;
+    if (trainingAbilityId && trainingHours > 0) {
+      nextAbilities = nextAbilities.map((hab) => {
+        if (hab.id !== trainingAbilityId || !podeTreinarHabilidade(hab)) return hab;
+        trainedAbilityName = hab.name || "Habilidade";
+        return avancarTreinoHabilidade(hab, trainingHours);
+      });
+    }
+
+    const nextExtras = {
+      ...prevExtras,
+      ...(typeof peCurrent === "number" ? { peCurrent } : {}),
+      ...(typeof insanityCurrent === "number" ? { insanityCurrent } : {}),
+      activeEffects: nextActiveEffects,
+      abilities: nextAbilities,
+    };
+
+    commitSheet({
+      ...current,
+      ...(typeof hp === "number" ? { hp } : {}),
+      inventory: nextInventory,
+      abilities: nextAbilities,
+      dadosExtras: nextExtras,
+    });
+
+    if (logMessage) {
+      postItemLog(logMessage, {
+        ...logDados,
+        ...(supplyResult.ok ? { supplyConsumed: supplyResult.itemName, supplyRemaining: supplyResult.remainingQty } : {}),
+        ...(clearedEffects.length > 0 ? { effectsCleared: clearedEffects.length } : {}),
+        ...(trainedAbilityName ? { trainedAbility: trainedAbilityName, trainingHours } : {}),
+      });
+    }
+
+    return {
+      supplyResult,
+      clearedEffects,
+      trainedAbilityName,
+    };
+  };
+
+  const repairCampItem = (itemId) => {
+    const current = latestData.current;
+    const res = repairInventoryItem(current.inventory || [], itemId);
+    if (!res.ok) return res;
+    commitSheet({
+      ...current,
+      inventory: res.inventory,
+    });
+    postItemLog(`Equipamento reparado no acampamento: ${res.itemName} (${res.before} → ${res.after}/${res.max}).`, {
+      itemId,
+      itemName: res.itemName,
+      durabilityBefore: res.before,
+      durabilityAfter: res.after,
+    });
+    return res;
+  };
+
+  const repairAllCampItems = () => {
+    const current = latestData.current;
+    const res = repairAllInventoryItems(current.inventory || []);
+    if (!res.ok) return res;
+    commitSheet({
+      ...current,
+      inventory: res.inventory,
+    });
+    postItemLog(`Manutenção no acampamento: ${res.repairedCount} equipamento(s) restaurado(s).`, {
+      repairedCount: res.repairedCount,
+    });
+    return res;
+  };
+
   const updItem = (id, patch) => {
     setData((current) => ({
       ...current,
@@ -1133,6 +1247,9 @@ export function CharacterProvider({ children }) {
     tickActiveEffect,
     advanceRoundEffects,
     removeActiveEffect,
+    applyCampRest,
+    repairCampItem,
+    repairAllCampItems,
     updateDadosExtras,
     updateRace,
     updateClass,
