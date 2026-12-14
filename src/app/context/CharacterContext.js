@@ -898,12 +898,24 @@ export function CharacterProvider({ children }) {
   };
 
   const addPerson = (list, values = {}) => {
+    const image = values.image && typeof values.image === "object"
+      ? {
+          ...(typeof values.image.url === "string" ? { url: values.image.url } : {}),
+          ...(values.image.id !== undefined && values.image.id !== null
+            ? {
+                id: String(values.image.id),
+                ...(typeof values.image.name === "string" ? { name: values.image.name } : {}),
+              }
+            : {}),
+        }
+      : null;
     setData((current) => ({
       ...current,
       [list]: [...current[list], {
         id: uid(),
         name: typeof values.name === "string" ? values.name : "",
         note: typeof values.note === "string" ? values.note : "",
+        ...(image && Object.keys(image).length > 0 ? { image } : {}),
       }],
     }));
   };

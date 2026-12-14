@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-14T16:21:00-03:00",
+  "timestamp": "2026-12-14T17:43:11-03:00",
   "session_id": "player-modals-2026-12-14",
-  "user_prompt": "os modais de contratos e afins nao foram emplemantados",
-  "status": "committed_and_pushed",
-  "notes": "Modais de contratos, companheiros e NPCs/contatos pessoais commitados como 0a00ef9 e enviados para origin/main. vercel.json permaneceu limpo e fora do commit."
+  "user_prompt": "commite e de push para a main",
+  "status": "committing_and_pushing",
+  "notes": "Solicitação atual é commitar e enviar para main os campos opcionais de imagem URL/upload de companheiros e NPCs, com memória e testes. Branch main em 3544c66; vercel.json está limpo."
 }

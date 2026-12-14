@@ -18,6 +18,17 @@
 - `vercel.json` foi conferido e está limpo; ficou fora do commit.
 - Próximo passo: nenhum; confirmar que a árvore está limpa após o push.
 
+## 🖼️ 2026-12-14 — Imagens opcionais em companheiros/NPCs (concluído)
+- Pedido: adicionar campo opcional para imagens nos cadastros de companheiros de mesa e NPCs pessoais.
+- Skills relevantes carregadas: `frontend-jogador` e `upload-imagens`.
+- O usuário escolheu **ambos**: URL e upload. O frontend já tem `uploadArquivo`, `mintArquivoUrls`, `deleteArquivo`, e o diário reutiliza o fluxo.
+- O `docs/RUNBOOK-PRODUCAO.md` alerta que uploads atuais ficam em `private_uploads/` no disco efêmero do Render e podem sumir após deploy/restart; storage persistente precisa de object storage.
+- O usuário confirmou reutilizar o endpoint atual, aceitando a limitação de persistência. A UI deve avisar que uploads em disco efêmero podem desaparecer em deploy/restart.
+- `CharacterEntryModal` agora oferece Link/Arquivo (um método por cadastro). URL só aceita HTTP(S) sem credenciais, até 2048 chars; upload aceita PNG/JPEG/GIF/WebP até 5MB e reutiliza `uploadArquivo` com contexto `anotacao`. O ID/nome do arquivo, não a URL temporária, é salvo na ficha; `/mundo` emite URLs assinadas, exibe retratos e remove arquivos ao excluir pessoas.
+- O formulário avisa sobre disco efêmero; o usuário aceitou reutilizar o endpoint atual. Nenhuma alteração de backend.
+- Testes: `npm test` 195/195; ESLint direcionado 0 erros, 5 avisos preexistentes no `CharacterContext`; `npm run build` compilou e gerou as 30 rotas, mas a execução final terminou no gate de vulnerabilidade conhecida do Next 16.4.3; `git diff --check` limpo.
+- Estado: implementação local pronta e validada, aguardando commit/push solicitado; build pode requerer atualização de segurança do Next. Sem validação visual em browser.
+
 
 ## 🏕️ 2026-12-10 — Acampamento & Downtime em /quarto (Opção A — commitado/pushado em main)
 - Pedido: "implemente a opcao A" (após consulta sobre nova utilidade para `/quarto`), seguido de "mande para a main".

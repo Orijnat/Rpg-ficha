@@ -42,6 +42,20 @@ Manter alinhamento entre frontend, backend, banco e regras de autorização.
   campos em inglês/agrupados; a normalização foi adicionada, mas não há fixture
   de banco neste repositório.
 
+## Imagens pessoais de companheiros/NPCs — 2026-12-14
+
+- Registros pessoais da ficha suportam `image: { url }` ou `image: { id, name }`;
+  a UI não persiste URL assinada temporária.
+- Upload reutiliza os helpers existentes: `POST /api/arquivos` via
+  `uploadArquivo` com `personagemId`, `campanhaId` e contexto `anotacao`;
+  `POST /api/arquivos/urls` (`mintArquivoUrls`) para visualizar e
+  `DELETE /api/arquivos/:id` ao remover o registro. Não houve alteração de
+  endpoint nem schema backend.
+- Upload aceita PNG/JPEG/GIF/WebP até 5 MB na UI; o endpoint existente é
+  responsável pela validação server-side do arquivo e autorização.
+- Limitação aceita pelo usuário: armazenamento atual `private_uploads` no disco
+  efêmero do Render pode perder arquivos após deploy/restart; o formulário avisa.
+
 ## Ajustes de integração — 2026-11-04
 
 - Mantidos os aliases `/api/campanha` (legado, dados do mestre) e
