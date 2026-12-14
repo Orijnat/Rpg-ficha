@@ -9,10 +9,11 @@
 - Tentativa de dev server para inspeção visual foi encerrada pelo mesmo gate; a reescrita incidental de `AGENTS.md` pelo Next foi revertida.
 - Próximo passo opcional: tratar upgrade de segurança do Next antes da validação visual.
 
-## Continuidade — 2026-12-14 (publicação dos modais)
+## Entrega — 2026-12-14 (publicação dos modais)
 - Usuário observou que os modais não estavam implementados; verificação mostrou o código local completo, porém ainda não enviado; `main`/`origin/main` em `f8b8b33`.
-- Pedido explícito anterior de commit/push segue ativo. `vercel.json` foi inspecionado e está sem alterações.
-- Próximo passo: stage restrito aos arquivos de modais/contexto/memórias, commit e push para origin/main.
+- Commit `0a00ef9` (`feat(player): add registration modals`) criado e enviado com sucesso a `origin/main`.
+- `vercel.json` inspecionado e mantido fora do commit por estar limpo.
+- Próximo passo: nenhum; verificar status final da árvore.
 
 ## Entrega — 2026-11-24 (Ficha de NPC: identidade de monstro)
 - **Especialistas Acionados**: `npc-curator` (regras de curadoria), `qa-judge` (3 rodadas: 7.3 → 7.2 → **8.3 APROVADO**).

@@ -12,11 +12,11 @@
 - Tentativa de iniciar `next dev` para conferir no browser foi interrompida pelo mesmo gate de vulnerabilidade do Next. O comando também reescreveu `AGENTS.md`; a alteração incidental foi revertida.
 - Estado: sem commit; alteração apenas nesta implementação e memórias. Próximo passo opcional: decidir atualização de segurança do Next para permitir build/dev e validar visualmente.
 
-## 📦 2026-12-14 — Continuidade: publicar os modais na main
+## 📦 2026-12-14 — Modais publicados na main
 - O usuário informou que os modais "não foram implementados"; inspeção confirmou que o código está na árvore local, porém não commitado/pushado. `main` e `origin/main` ainda estavam em `f8b8b33`.
-- O pedido anterior "poderia commitar e mandar para a main" permanece em aberto e foi retomado.
-- `vercel.json` foi conferido e está limpo, portanto não faz parte deste commit.
-- Próximo passo: revisar/stage apenas os arquivos da implementação e memórias desta tarefa, commitar e enviar `main` para `origin`.
+- O pedido anterior "poderia commitar e mandar para a main" foi concluído: commit `0a00ef9` (`feat(player): add registration modals`) enviado para `origin/main`.
+- `vercel.json` foi conferido e está limpo; ficou fora do commit.
+- Próximo passo: nenhum; confirmar que a árvore está limpa após o push.
 
 
 ## 🏕️ 2026-12-10 — Acampamento & Downtime em /quarto (Opção A — commitado/pushado em main)
