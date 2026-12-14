@@ -22,7 +22,7 @@
 - Usuário confirmou reutilizar o endpoint atual aceitando a limitação efêmera. Avisar no formulário; usar IDs de arquivo e URLs assinadas, não persistir URL temporária.
 - Implementado um método por registro (URL http/https ou upload PNG/JPEG/GIF/WebP ≤5MB), referências de arquivo persistidas como ID/nome, URLs assinadas na visualização, retratos na lista e cleanup ao remover. Aviso de efemeridade aparece no modal.
 - Testes 195/195; lint direcionado sem erros (5 avisos preexistentes no contexto); build compila/gera 30 rotas e pode abortar no gate de segurança do Next 16.4.3; diff-check limpo.
-- Nenhum backend alterado; usuário pediu commit/push para `main`, ainda pendente. Sem validação visual por indisponibilidade do dev server/build gate.
+- Nenhum backend alterado; commit `510a621` enviado para `origin/main`. Sem validação visual por indisponibilidade do dev server/build gate.
 
 ## Entrega — 2026-11-24 (Ficha de NPC: identidade de monstro)
 - **Especialistas Acionados**: `npc-curator` (regras de curadoria), `qa-judge` (3 rodadas: 7.3 → 7.2 → **8.3 APROVADO**).

@@ -27,7 +27,7 @@
 - `CharacterEntryModal` agora oferece Link/Arquivo (um método por cadastro). URL só aceita HTTP(S) sem credenciais, até 2048 chars; upload aceita PNG/JPEG/GIF/WebP até 5MB e reutiliza `uploadArquivo` com contexto `anotacao`. O ID/nome do arquivo, não a URL temporária, é salvo na ficha; `/mundo` emite URLs assinadas, exibe retratos e remove arquivos ao excluir pessoas.
 - O formulário avisa sobre disco efêmero; o usuário aceitou reutilizar o endpoint atual. Nenhuma alteração de backend.
 - Testes: `npm test` 195/195; ESLint direcionado 0 erros, 5 avisos preexistentes no `CharacterContext`; `npm run build` compilou e gerou as 30 rotas, mas a execução final terminou no gate de vulnerabilidade conhecida do Next 16.4.3; `git diff --check` limpo.
-- Estado: implementação local pronta e validada, aguardando commit/push solicitado; build pode requerer atualização de segurança do Next. Sem validação visual em browser.
+- Estado: commit `510a621` (`feat(player): add optional companion images`) enviado para `origin/main`; build pode requerer atualização de segurança do Next. Sem validação visual em browser.
 
 
 ## 🏕️ 2026-12-10 — Acampamento & Downtime em /quarto (Opção A — commitado/pushado em main)
