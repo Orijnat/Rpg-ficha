@@ -871,10 +871,15 @@ export function CharacterProvider({ children }) {
     }));
   };
 
-  const addContract = () => {
+  const addContract = (values = {}) => {
     setData((current) => ({
       ...current,
-      contracts: [...current.contracts, { id: uid(), title: "", reward: "", done: false }],
+      contracts: [...current.contracts, {
+        id: uid(),
+        title: typeof values.title === "string" ? values.title : "",
+        reward: typeof values.reward === "string" ? values.reward : "",
+        done: Boolean(values.done),
+      }],
     }));
   };
 
@@ -892,10 +897,14 @@ export function CharacterProvider({ children }) {
     }));
   };
 
-  const addPerson = (list) => {
+  const addPerson = (list, values = {}) => {
     setData((current) => ({
       ...current,
-      [list]: [...current[list], { id: uid(), name: "", note: "" }],
+      [list]: [...current[list], {
+        id: uid(),
+        name: typeof values.name === "string" ? values.name : "",
+        note: typeof values.note === "string" ? values.note : "",
+      }],
     }));
   };
 

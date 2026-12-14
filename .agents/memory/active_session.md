@@ -1,5 +1,23 @@
 # 🧠 Sessão Ativa — Grimorium RPG
 
+## 🧩 2026-12-14 — Modais de cadastro da Área do Jogador (concluído)
+- Pedido: "poderia continuar com a implementacao dos modais do lado do usuario omo ojgador".
+- Memórias consultadas: `frontend-jogador-rpg.md`, `frontend-artisan.md`, `contrato-integracao.md` e `orchestrator.md`; skills `frontend-jogador` e `sheet-component-builder` carregadas.
+- Escopo esclarecido: criar modais para cadastro de **contratos**, **companheiros da mesa** e **NPCs/contatos** do lado do jogador.
+- Dados atuais: contratos usam `{ id, title, reward, done }`; companheiros/NPCs pessoais usam `{ id, name, note }` em `CharacterContext`. A tela `/mundo` também lista fichas compartilhadas pelo mestre, que devem continuar somente leitura.
+- Estratégia: manter os registros na ficha pessoal e reutilizar as mutações/sincronização existentes; nenhum endpoint ou entidade global de campanha foi solicitado.
+- Estado do repositório ao iniciar: HEAD `f8b8b33`; alterações nesta sessão apenas nesta memória. `npm ci` restaurou dependências após lint reportar `eslint: not found`. Este pacote Next.js não inclui `node_modules/next/dist/docs`; a implementação não depende de novas APIs do Next.
+- Implementado modal reutilizável `src/app/components/CharacterEntryModal.jsx`; `/contratos` cria título/recompensa e `/mundo` cria companheiro/NPC com nome/nota. `CharacterContext` agora recebe os dados validados, sem adicionar linhas vazias. Edição/exclusão atuais e fichas compartilhadas em modo somente leitura preservadas.
+- Validação: ESLint direcionado 0 erros (5 avisos preexistentes no contexto); `npm test` 191/191; build compila e gera 30 rotas, mas termina em `SecurityFatalError` porque Next 16.4.3 é sinalizado por vulnerabilidade conhecida; `git diff --check` limpo. Nenhum upgrade de dependência foi aplicado.
+- Tentativa de iniciar `next dev` para conferir no browser foi interrompida pelo mesmo gate de vulnerabilidade do Next. O comando também reescreveu `AGENTS.md`; a alteração incidental foi revertida.
+- Estado: sem commit; alteração apenas nesta implementação e memórias. Próximo passo opcional: decidir atualização de segurança do Next para permitir build/dev e validar visualmente.
+
+## 📦 2026-12-14 — Continuidade: publicar os modais na main
+- O usuário informou que os modais "não foram implementados"; inspeção confirmou que o código está na árvore local, porém não commitado/pushado. `main` e `origin/main` ainda estavam em `f8b8b33`.
+- O pedido anterior "poderia commitar e mandar para a main" permanece em aberto e foi retomado.
+- `vercel.json` foi conferido e está limpo, portanto não faz parte deste commit.
+- Próximo passo: revisar/stage apenas os arquivos da implementação e memórias desta tarefa, commitar e enviar `main` para `origin`.
+
 
 ## 🏕️ 2026-12-10 — Acampamento & Downtime em /quarto (Opção A — commitado/pushado em main)
 - Pedido: "implemente a opcao A" (após consulta sobre nova utilidade para `/quarto`), seguido de "mande para a main".

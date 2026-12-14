@@ -1,5 +1,19 @@
 # Memória do Agente Orquestrador (@orchestrator)
 
+## Continuidade — 2026-12-14 (modais da Área do Jogador)
+- Escopo confirmado: criar modais para cadastro de contratos, companheiros da mesa e NPCs/contatos pessoais do jogador.
+- Dados permanecem na ficha pessoal por meio das mutações existentes de `CharacterContext`; NPCs/heróis compartilhados pelo mestre continuam somente leitura.
+- Implementado `CharacterEntryModal.jsx` reutilizável, integrado às páginas `/contratos` e `/mundo`; mutações de `CharacterContext` agora aceitam os dados do formulário e não criam itens vazios.
+- Validação: lint direcionado sem erros (5 warnings preexistentes no contexto); testes 191/191; build compilou/gerou rotas, mas não concluiu devido ao gate de vulnerabilidade do Next 16.4.3; diff-check limpo.
+- Nenhum endpoint/backend alterado; sem commit. Dependências restauradas após falta de `eslint`; pacote Next local não contém `dist/docs`, e nenhuma API Next foi modificada.
+- Tentativa de dev server para inspeção visual foi encerrada pelo mesmo gate; a reescrita incidental de `AGENTS.md` pelo Next foi revertida.
+- Próximo passo opcional: tratar upgrade de segurança do Next antes da validação visual.
+
+## Continuidade — 2026-12-14 (publicação dos modais)
+- Usuário observou que os modais não estavam implementados; verificação mostrou o código local completo, porém ainda não enviado; `main`/`origin/main` em `f8b8b33`.
+- Pedido explícito anterior de commit/push segue ativo. `vercel.json` foi inspecionado e está sem alterações.
+- Próximo passo: stage restrito aos arquivos de modais/contexto/memórias, commit e push para origin/main.
+
 ## Entrega — 2026-11-24 (Ficha de NPC: identidade de monstro)
 - **Especialistas Acionados**: `npc-curator` (regras de curadoria), `qa-judge` (3 rodadas: 7.3 → 7.2 → **8.3 APROVADO**).
 - **Demanda do Usuário**: ao editar/acessar NPC, a interface constava como ficha de jogador.

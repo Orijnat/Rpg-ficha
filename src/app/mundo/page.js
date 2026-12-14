@@ -5,13 +5,15 @@ import { BookOpenText, Plus, Shield, Skull, Trash2, Users } from "lucide-react";
 import { useCharacter } from "../context/CharacterContext";
 import { useAuth } from "../context/AuthContext";
 import { Card, EditableText, HPBar, SectionHeader } from "../components/ui";
+import CharacterEntryModal from "../components/CharacterEntryModal";
 import { listCampaigns, listCharacters, listCampaignNpcs } from "../../lib/api";
 
 export default function MundoPage() {
   const { data, addPerson, removePerson, updPerson } = useCharacter();
-  const { token, isMaster } = useAuth();
+  const { token } = useAuth();
   const [sharedNpcs, setSharedNpcs] = useState([]);
   const [sharedHeroes, setSharedHeroes] = useState([]);
+  const [personModal, setPersonModal] = useState(null);
 
   // Fichas compartilhadas pelo mestre com a mesa (somente leitura)
   useEffect(() => {
@@ -62,9 +64,10 @@ export default function MundoPage() {
               />
               <button
                 type="button"
-                onClick={() => addPerson(listKey)}
-                className="flex min-h-9 items-center gap-1 rounded-xl border border-primary/40 bg-primary/10 px-3 py-1 font-cinzel text-xs font-bold text-primary transition-all hover:bg-primary/20 hover:text-foreground active:scale-95 shadow-sm"
+                onClick={() => setPersonModal(listKey)}
+                className="flex min-h-11 items-center gap-1 rounded-xl border border-primary/40 bg-primary/10 px-3 py-1 font-cinzel text-xs font-bold text-primary transition-all hover:bg-primary/20 hover:text-foreground active:scale-95 shadow-sm"
                 title={isPlayers ? "Adicionar jogador" : "Adicionar NPC"}
+                aria-label={isPlayers ? "Adicionar companheiro da mesa" : "Adicionar NPC ou contato pessoal"}
               >
                 <Plus size={13} />
                 <span>Adicionar</span>
@@ -163,6 +166,20 @@ export default function MundoPage() {
             ))}
           </div>
         </Card>
+      )}
+      {personModal && (
+        <CharacterEntryModal
+          title={personModal === "players" ? "Adicionar Companheiro" : "Adicionar NPC ou Contato"}
+          description={personModal === "players"
+            ? "Registre um aliado ou aventureiro da sua comitiva."
+            : "Anote uma figura importante para a sua jornada."}
+          fields={[
+            { name: "name", label: "Nome", required: true, placeholder: "Informe o nome" },
+            { name: "note", label: "Nota ou vínculo", required: false, multiline: true, placeholder: "Como conhece essa pessoa? (opcional)", maxLength: 500 },
+          ]}
+          onSave={(values) => addPerson(personModal, values)}
+          onClose={() => setPersonModal(null)}
+        />
       )}
     </div>
   );

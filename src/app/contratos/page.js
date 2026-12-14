@@ -3,12 +3,14 @@
 import React, { useState, useMemo } from "react";
 import { Check, Plus, Trash2, FileText, CheckCircle2, Clock, Search } from "lucide-react";
 import { SectionHeader, Card, EditableText } from "../components/ui";
+import CharacterEntryModal from "../components/CharacterEntryModal";
 import { useCharacter } from "../context/CharacterContext";
 
 export default function Contratos() {
   const { data, addContract, updContract, removeContract } = useCharacter();
   const [filter, setFilter] = useState("all"); // "all" | "active" | "done"
   const [searchTerm, setSearchTerm] = useState("");
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   const completedCount = useMemo(
     () => data.contracts.filter((c) => c.done).length,
@@ -95,8 +97,9 @@ export default function Contratos() {
             </div>
 
             <button
-              onClick={addContract}
-              className="flex items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/20 active:scale-95"
+              type="button"
+              onClick={() => setIsCreateModalOpen(true)}
+              className="flex min-h-11 items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/20 active:scale-95"
             >
               <Plus size={13} /> Novo Contrato
             </button>
@@ -170,6 +173,18 @@ export default function Contratos() {
           )}
         </div>
       </Card>
+      {isCreateModalOpen && (
+        <CharacterEntryModal
+          title="Cadastrar Contrato"
+          description="Registre uma missão no seu diário de contratos."
+          fields={[
+            { name: "title", label: "Título do contrato", required: true, placeholder: "Ex.: A relíquia perdida" },
+            { name: "reward", label: "Recompensa", required: false, placeholder: "Ex.: 50 moedas de ouro" },
+          ]}
+          onSave={(values) => addContract({ ...values, done: false })}
+          onClose={() => setIsCreateModalOpen(false)}
+        />
+      )}
     </div>
   );
 }

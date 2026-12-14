@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-10T17:16:47-03:00",
-  "session_id": "quarto-acampamento-downtime-2026-12-10",
-  "user_prompt": "mande para a main",
-  "status": "committed_and_pushed",
-  "notes": "Alterações de Acampamento & Downtime (/quarto) commitadas e enviadas para origin/main (mantendo src/app/login/page.jsx e docs/PLANO_IMPLEMENTACAO_MELHORIAS.md pré-existentes fora do commit)."
+  "timestamp": "2026-12-14T16:21:00-03:00",
+  "session_id": "player-modals-2026-12-14",
+  "user_prompt": "os modais de contratos e afins nao foram emplemantados",
+  "status": "committing_and_pushing",
+  "notes": "Os modais estão implementados na árvore local, mas ainda não estavam commitados/enviados; origin/main permanecia em f8b8b33. Retomar o pedido anterior explícito para commitar e enviar à main. vercel.json está limpo e fora do escopo."
 }
