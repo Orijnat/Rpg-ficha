@@ -58,7 +58,7 @@ function LoginForm() {
       />
 
       {/* Card Principal — Pergaminho */}
-      <div className="auth-shell-card relative overflow-hidden rounded-[1.75rem] border border-[#b99458]/35 shadow-[0_0_80px_rgba(214,154,61,0.14),0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+      <div className="auth-shell-card relative overflow-hidden rounded-[1.75rem] border border-[#c9a15c]/70 ring-1 ring-inset ring-[#f1d18a]/20 shadow-[0_0_80px_rgba(214,154,61,0.14),0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl"
         style={{
           background: "linear-gradient(145deg, rgba(35,29,20,0.96) 0%, rgba(19,16,12,0.98) 52%, rgba(29,23,16,0.96) 100%)",
         }}
@@ -75,6 +75,7 @@ function LoginForm() {
         <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--theme-accent)]/50 to-transparent" />
         <div className="pointer-events-none absolute top-0 bottom-0 left-0 w-px bg-gradient-to-b from-transparent via-[var(--theme-accent)]/30 to-transparent" />
         <div className="pointer-events-none absolute top-0 bottom-0 right-0 w-px bg-gradient-to-b from-transparent via-[var(--theme-accent)]/30 to-transparent" />
+        <div className="pointer-events-none absolute inset-[5px] rounded-[1.45rem] border border-[#d8b56e]/20" />
 
         {/* Runas decorativas nos cantos */}
         <svg className="pointer-events-none absolute top-3 left-3 h-6 w-6 text-[var(--theme-accent)]/30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1">
