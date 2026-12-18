@@ -7,7 +7,7 @@
 - Criado `docs/MAPA-ECOSSISTEMA.md` e agente `.github/agents/auditor-arquivos-rpg.agent.md`; documentação de navegação atualizada. Nenhum arquivo removido; o caminho marcado `docs/REGRAS-DECISOES.md` está ausente no workspace e HEAD.
 - Upgrade isolado validado: testes 195/195; lint 0 erros/46 avisos; `git diff --check` e build passaram. `npm audit` ainda indica 1 crítica e 8 moderadas transitivas.
 - Commit `3f4b218` enviado em `security/next-upgrade-20261218`; usuário optou por não abrir PR. Checkout principal permanece em Next 16.4.3, sem receber o upgrade.
-- Usuário autorizou integrar todas as mudanças à `main` (features, documentação e upgrade Next 16.5.3). Upgrade aplicado em commit separado; build, testes 199/199, lint 0 erros/46 avisos e diff-check passaram. Commit das features/docs e push pendentes.
+- Usuário autorizou integrar tudo à `main`. Commits `3140324` (Next.js 16.5.3) e `b470cd7` (turnos, efeitos e documentação) enviados a `origin/main`. Build passou, testes 199/199, lint 0 erros/46 avisos e diff-check limpo.
 
 ## Entrega — 2026-12-18 (relatório de atualizações e melhorias)
 - Atualizado `docs/RELATORIO_GERAL_E_MELHORIAS.md` com as entregas recentes de Acampamento & Downtime, modais de cadastro e imagens opcionais.

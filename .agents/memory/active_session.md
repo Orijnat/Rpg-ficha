@@ -9,7 +9,7 @@
 - Limitação: o caminho marcado `docs/REGRAS-DECISOES.md` não existe no working tree nem no HEAD; registrado como ausente no mapa sem recriação.
 - Validação do upgrade isolado: `npm test` 195/195; lint 0 erros e 46 avisos; build e `git diff --check` passaram. `npm audit` ainda reporta 1 vulnerabilidade crítica e 8 moderadas em dependências transitivas.
 - Estado: feature e documentação anteriores permanecem não commitadas em `main`; o upgrade está commitado e enviado em `security/next-upgrade-20261218` (`3f4b218`). Checkout principal preserva Next 16.4.3. PR não criado por escolha do usuário.
-- O usuário autorizou enviar todas as alterações para `main`. Upgrade Next 16.5.3 aplicado em commit separado; validação combinada passou (build, 199/199 testes, lint 0 erros/46 avisos, diff-check). Funcionalidades/documentação estão prontas para commit e publicação.
+- O usuário autorizou enviar todas as alterações para `main`. Upgrade Next 16.5.3 e funcionalidades/documentação foram commitados e enviados a `origin/main` (`3140324`, `b470cd7`). Validação combinada: build passou, 199/199 testes, lint 0 erros/46 avisos e diff-check limpo.
 
 ## 📄 2026-12-18 — Relatório de atualizações e melhorias (concluído)
 - Pedido: "poderia fazer um relatorio englobando as ultimas atualizacoes realizadas na aplicacao e melhorias a serem aplicadas?"
