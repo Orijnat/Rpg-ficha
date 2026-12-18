@@ -74,9 +74,20 @@ O frontend **não tem Route Handlers locais** — todo acesso a dados passa pelo
 | Shell | `src/layouts/AppShell.jsx` | Navegação, guarda de rotas autenticadas, cabeçalho com HP/XP/sync |
 | Componentes | `src/app/components/**` | Cabeçalho, SettingsModal, perícias, aparência, barra de HP, banco, dados (d20) |
 | Lib (pura) | `src/lib/**` | `modifiers.js` (d20), `dice.js`, `api.js` (HTTP), `races.js`, `classes.js`, `abilities.js`, `items.js`, `leveling.js`, `mapaTatico.js`, `encounter.js`, `market.js`, `battleLog.js`, `themes.js`, `defaultCharacter.js`, `jwt.js` |
-| Testes | `src/lib/__tests__/*.test.mjs` | 162 testes (node test runner, 18 arquivos) |
+| Testes | `src/lib/__tests__/*.test.mjs` | Testes nativos do Node; consultar `npm test` para a contagem vigente |
 
 Padrões inegociáveis: regras de negócio vivem em `src/lib/` (puras, sem React); estado da ficha vive **somente** no `CharacterContext`; estilos via Tailwind 4 + CSS variables do tema (`data-theme` no `<html>`).
+
+**Encontros e turnos:** no painel mestre incorporado ao mapa tático, `Passar
+Turno` abre um resumo com categoria de ação, descrição opcional e dano. Dano
+pode ser somente registrado ou também aplicado aos PV de um alvo no encontro.
+Condições temporárias ficam em `dadosExtras.iniciativa[].timedEffects`, sem
+alterar a ficha persistente do jogador. Duração por turnos conta somente ao fim
+do turno do combatente afetado, a partir do próximo turno após a aplicação;
+duração real usa `expiresAt`. O painel do mestre remove efeitos vencidos e
+registra a expiração no log enquanto o encontro está carregado. Ao voltar ao
+painel, efeitos vencidos também são reconciliados. Condições permanentes mantêm
+o formato legado `conditions`.
 
 ### 2.2 Backend (`Rpg-backend`)
 
@@ -247,5 +258,6 @@ CI não roda os testes — **sempre rode local antes de commitar** (o padrão do
 | [`SEGURANCA.md`](./SEGURANCA.md) | Políticas de segurança |
 | [`TROUBLESHOOTING.md`](./TROUBLESHOOTING.md) | Problemas comuns e soluções |
 | [`AGENTS_AND_WORKFLOW.md`](./AGENTS_AND_WORKFLOW.md) | Equipe de agentes IA e workflow do repo |
+| [`MAPA-ECOSSISTEMA.md`](./MAPA-ECOSSISTEMA.md) | Mapa por domínio dos repositórios frontend/backend e critérios de auditoria de arquivos |
 | [`INSTALACAO.md`](./INSTALACAO.md) | Instalação detalhada do ambiente |
 | [`docs/`](../docs) | Demais relatórios e auditorias históricas |

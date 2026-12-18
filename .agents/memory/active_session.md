@@ -1,5 +1,22 @@
 # 🧠 Sessão Ativa — Grimorium RPG
 
+## ⚔️📂 2026-12-18 — Passagem de turno, efeitos temporários e agente auditor (concluído)
+- Pedido inicial: implementar fluxo de encerrar/passagem de turno para o mestre no mapa, registrar ação e dano, aplicar dano opcional aos PV e expirar condições após turnos/tempo real, somente no encontro. Decisões: categorias + descrição opcional; dano em log ou PV; duração por turnos do alvo ou relógio real; contagem a partir do próximo turno do alvo.
+- Implementado no painel mestre de encontros: modal de encerramento, categorias de ação, dano opcional/log-only ou aplicação ao alvo, resumo no log persistente, contagem por turno do afetado, expirador por tempo real, remoção manual e automática. Efeitos temporizados ficam em `dadosExtras.iniciativa[].timedEffects` e não alteram a ficha do jogador.
+- Testes em `src/lib/encounterEffects.mjs` e `src/lib/__tests__/encounter-effects.test.mjs`: 4/4 casos; suíte frontend 199/199. ESLint direcionado: 0 erros, 3 avisos existentes na tela de encontros.
+- O build original foi bloqueado pelo `SecurityFatalError` do Next.js 16.4.3. Após escolha do usuário, o upgrade foi feito em worktree separado para Next.js/eslint-config-next 16.5.3; build passou e gerou 30 rotas.
+- Pedido adicional: mapear o ecossistema e criar agente auditor de arquivos. Criados `docs/MAPA-ECOSSISTEMA.md` e `.github/agents/auditor-arquivos-rpg.agent.md`; atualizado índice README/arquitetura/workflow. Agente só exclui candidatos de alta confiança, arquivo exato, preservando trabalho local; não houve exclusão.
+- Limitação: o caminho marcado `docs/REGRAS-DECISOES.md` não existe no working tree nem no HEAD; registrado como ausente no mapa sem recriação.
+- Validação do upgrade isolado: `npm test` 195/195; lint 0 erros e 46 avisos; build e `git diff --check` passaram. `npm audit` ainda reporta 1 vulnerabilidade crítica e 8 moderadas em dependências transitivas.
+- Estado: feature e documentação anteriores permanecem não commitadas em `main`; o upgrade está commitado e enviado em `security/next-upgrade-20261218` (`3f4b218`). Checkout principal preserva Next 16.4.3. PR não criado por escolha do usuário.
+- O usuário autorizou enviar todas as alterações para `main`. Upgrade Next 16.5.3 aplicado em commit separado; validação combinada passou (build, 199/199 testes, lint 0 erros/46 avisos, diff-check). Funcionalidades/documentação estão prontas para commit e publicação.
+
+## 📄 2026-12-18 — Relatório de atualizações e melhorias (concluído)
+- Pedido: "poderia fazer um relatorio englobando as ultimas atualizacoes realizadas na aplicacao e melhorias a serem aplicadas?"
+- Atualizado `docs/RELATORIO_GERAL_E_MELHORIAS.md` com as entregas de 10 e 14/12, ressalvas de produção, prioridades técnicas e inconsistências documentais.
+- Evidências: histórico local até `21a680a` (14/12); `npm test` 195/195; `npm run lint` 0 erros e 46 avisos; `vercel.json` sem ajustes além de Next.js/build/cleanUrls. Build não repetido nesta revisão; há registro de bloqueio de segurança do Next 16.4.3 em 14/12.
+- Estado: relatório atualizado; alterações de código/deploy não realizadas. Próximo passo recomendado: tratar atualização segura do Next, rodar build e planejar storage persistente para uploads.
+
 ## 🧩 2026-12-14 — Modais de cadastro da Área do Jogador (concluído)
 - Pedido: "poderia continuar com a implementacao dos modais do lado do usuario omo ojgador".
 - Memórias consultadas: `frontend-jogador-rpg.md`, `frontend-artisan.md`, `contrato-integracao.md` e `orchestrator.md`; skills `frontend-jogador` e `sheet-component-builder` carregadas.

@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Dices, HeartPulse, History, Play, Plus, Swords, Trophy, Users } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Dices, HeartPulse, History, Play, Plus, Swords, Timer, Trophy, Users } from "lucide-react";
 import { Card, SectionHeader } from "../../components/ui";
 import ConfirmDialog from "../../components/admin/ConfirmDialog";
 import { BattleLogEntryRow } from "../../components/batalha/BattleLogPanel";
 import CreateEncounterModal from "../../components/admin/CreateEncounterModal";
+import EncounterEffectModal from "../../components/admin/EncounterEffectModal";
 import EncounterParticipantsModal from "../../components/admin/EncounterParticipantsModal";
+import EndTurnModal from "../../components/admin/EndTurnModal";
 import {
   createEncounter,
   deleteEncounter,
@@ -21,11 +23,43 @@ import {
 } from "../../../lib/api";
 import { normalizeLegacyBattleLogEntry } from "../../../lib/battleLog";
 import { CONDITIONS_LIST, advanceTurn, applyHealthChange } from "../../../lib/modifiers";
+import {
+  expireEncounterEffectsAtTurnEnd,
+  expireEncounterEffectsByTime,
+} from "../../../lib/encounterEffects.mjs";
 import { rollDice } from "../../../lib/dice";
 import { getEncounterXpReward } from "../../../lib/encounter";
 import { EncounterXpPanel } from "../../components/admin/EncounterXpPanel";
 import FinalizarEncounterModal from "../../components/admin/FinalizarEncounterModal";
 import { useAuth } from "../../context/AuthContext";
+
+const createEffectId = () =>
+  globalThis.crypto?.randomUUID?.() || `effect-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+const TURN_ACTION_LABELS = {
+  ataque: "Ataque",
+  magia_habilidade: "Magia / habilidade",
+  movimento: "Movimento",
+  defesa: "Defesa",
+  interacao: "Interação",
+  outro: "Outro",
+};
+
+function formatEffectTimeRemaining(expiresAt, now) {
+  const parsedExpiry = Date.parse(expiresAt);
+  if (!Number.isFinite(parsedExpiry)) return "duração inválida";
+  const remainingSeconds = Math.ceil((parsedExpiry - now) / 1000);
+  if (remainingSeconds <= 0) return "expirado";
+  if (remainingSeconds >= 3600) {
+    const hours = Math.floor(remainingSeconds / 3600);
+    const minutes = Math.floor((remainingSeconds % 3600) / 60);
+    return minutes ? `${hours}h ${minutes}min` : `${hours}h`;
+  }
+  if (remainingSeconds >= 60) {
+    return `${Math.floor(remainingSeconds / 60)}min ${remainingSeconds % 60}s`;
+  }
+  return `${remainingSeconds}s`;
+}
 
 export default function AdminEncontrosPage() {
   const { token, isMaster } = useAuth();
@@ -38,6 +72,10 @@ export default function AdminEncontrosPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const [clockNow, setClockNow] = useState(() => Date.now());
+  const [turnModalOpen, setTurnModalOpen] = useState(false);
+  const [conditionToApply, setConditionToApply] = useState(null);
+  const realtimeExpirationRef = useRef(false);
 
   // Criação
   const [isCreating, setIsCreating] = useState(false);
@@ -58,7 +96,7 @@ export default function AdminEncontrosPage() {
   // para nunca renderizar eventos do encontro anterior enquanto a carga está em curso
   const [battleLogState, setBattleLogState] = useState({ encounterId: null, entradas: null });
 
-  const fetchBattleLog = async (campId, encounterId, { silent = false } = {}) => {
+  const fetchBattleLog = useCallback(async (campId, encounterId, { silent = false } = {}) => {
     if (!campId || !encounterId) return;
     try {
       const data = await listBattleLog(campId, { encontroId: encounterId, limit: 200 }, token);
@@ -69,7 +107,7 @@ export default function AdminEncontrosPage() {
         setBattleLogState({ encounterId, entradas: null }); // null = servidor indisponível → fallback legado
       }
     }
-  };
+  }, [token]);
 
   useEffect(() => {
     if (!isMaster) return;
@@ -115,8 +153,7 @@ export default function AdminEncontrosPage() {
       5000
     );
     return () => window.clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCampaignId, activeEncounter?.id]);
+  }, [fetchBattleLog, selectedCampaignId, activeEncounter?.id]);
 
   const handleCreateEncounter = async (payload) => {
     const nome = String(payload?.nome || "").trim();
@@ -144,8 +181,8 @@ export default function AdminEncontrosPage() {
     }
   };
 
-  const syncEncounterUpdate = async (patch, logMsg = null, logTipo = "sistema") => {
-    if (!activeEncounter) return;
+  const syncEncounterUpdate = useCallback(async (patch, logMsg = null, logTipo = "sistema") => {
+    if (!activeEncounter) return null;
     try {
       const updated = await updateEncounter(
         activeEncounter.id,
@@ -159,10 +196,58 @@ export default function AdminEncontrosPage() {
       setActiveEncounter(updated);
       setEncounters((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
       fetchBattleLog(selectedCampaignId, updated.id, { silent: true });
+      return updated;
     } catch (err) {
       setError(err.message);
+      return null;
     }
-  };
+  }, [activeEncounter, fetchBattleLog, selectedCampaignId, token]);
+
+  const activeCombatants = activeEncounter?.dadosExtras?.iniciativa || [];
+  const hasRealtimeEffects = activeCombatants.some((combatant) =>
+    Array.isArray(combatant?.timedEffects)
+    && combatant.timedEffects.some(
+      (effect) => effect?.durationType === "time" && Number.isFinite(Date.parse(effect.expiresAt))
+    )
+  );
+
+  useEffect(() => {
+    if (!isMaster || !activeEncounter?.id || !hasRealtimeEffects) return undefined;
+
+    const intervalId = window.setInterval(async () => {
+      const now = Date.now();
+      setClockNow(now);
+      if (realtimeExpirationRef.current) return;
+
+      const result = expireEncounterEffectsByTime(
+        activeEncounter.dadosExtras?.iniciativa || [],
+        now
+      );
+      if (!result.expired.length) return;
+
+      realtimeExpirationRef.current = true;
+      const expiredMessage = result.expired
+        .map((effect) => `${effect.effectName} em ${effect.combatantName}`)
+        .join(", ");
+      try {
+        const updated = await syncEncounterUpdate(
+          {
+            dadosExtras: {
+              ...(activeEncounter.dadosExtras || {}),
+              iniciativa: result.combatants,
+            },
+          },
+          `Efeito(s) encerrado(s) automaticamente: ${expiredMessage}.`,
+          "condicao"
+        );
+        if (updated) setSuccessMsg(`${expiredMessage} expirou e foi removido do encontro.`);
+      } finally {
+        realtimeExpirationRef.current = false;
+      }
+    }, 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, [activeEncounter, hasRealtimeEffects, isMaster, syncEncounterUpdate]);
 
   const handleAddHeroToEncounter = async (char) => {
     const list = activeEncounter.dadosExtras?.iniciativa || [];
@@ -233,16 +318,128 @@ export default function AdminEncontrosPage() {
     const item = list.find((c) => c.id === combatantId);
     if (!item) return;
 
-    const conds = item.conditions || [];
-    const has = conds.includes(condId);
-    const updatedConds = has ? conds.filter((c) => c !== condId) : [...conds, condId];
-    const updatedList = list.map((c) => (c.id === combatantId ? { ...c, conditions: updatedConds } : c));
+    const conditions = Array.isArray(item.conditions) ? item.conditions : [];
+    if (conditions.includes(condId)) {
+      const updatedList = list.map((combatant) =>
+        combatant.id === combatantId
+          ? { ...combatant, conditions: conditions.filter((id) => id !== condId) }
+          : combatant
+      );
+      syncEncounterUpdate(
+        { dadosExtras: { ...(activeEncounter.dadosExtras || {}), iniciativa: updatedList } },
+        `Removida condição ${condId} de ${item.name}.`,
+        "condicao"
+      );
+      return;
+    }
+
+    const timedEffects = Array.isArray(item.timedEffects) ? item.timedEffects : [];
+    const timedEffect = timedEffects.find((effect) => effect.conditionId === condId);
+    if (timedEffect) {
+      handleRemoveTimedEffect(combatantId, timedEffect.id);
+      return;
+    }
+
+    const condition = CONDITIONS_LIST.find((entry) => entry.id === condId);
+    if (condition) setConditionToApply({ combatantId, condition });
+  };
+
+  const handleRemoveTimedEffect = (combatantId, effectId) => {
+    const list = activeEncounter?.dadosExtras?.iniciativa || [];
+    const item = list.find((combatant) => combatant.id === combatantId);
+    if (!item) return;
+
+    const effects = Array.isArray(item.timedEffects) ? item.timedEffects : [];
+    const effect = effects.find((entry) => entry.id === effectId);
+    if (!effect) return;
+    const updatedList = list.map((combatant) =>
+      combatant.id === combatantId
+        ? { ...combatant, timedEffects: effects.filter((entry) => entry.id !== effectId) }
+        : combatant
+    );
 
     syncEncounterUpdate(
       { dadosExtras: { ...(activeEncounter.dadosExtras || {}), iniciativa: updatedList } },
-      `${has ? "Removida condição" : "Aplicada condição"} ${condId} em ${item.name}.`,
+      `Removido efeito ${effect.name || effect.conditionId} de ${item.name}.`,
       "condicao"
     );
+  };
+
+  const handleApplyCondition = async ({ durationType, durationValue, timeUnit }) => {
+    if (!conditionToApply || !activeEncounter) return false;
+    const { combatantId, condition } = conditionToApply;
+    const extras = activeEncounter.dadosExtras || {};
+    const list = Array.isArray(extras.iniciativa) ? extras.iniciativa : [];
+    const item = list.find((combatant) => combatant.id === combatantId);
+    if (!item) {
+      setError("O combatente não está mais neste encontro.");
+      return false;
+    }
+
+    const conditions = Array.isArray(item.conditions) ? item.conditions : [];
+    const timedEffects = Array.isArray(item.timedEffects) ? item.timedEffects : [];
+    if (conditions.includes(condition.id) || timedEffects.some((effect) => effect.conditionId === condition.id)) {
+      setError(`${condition.name} já está aplicada em ${item.name}.`);
+      return false;
+    }
+
+    const now = Date.now();
+    let updatedItem;
+    let eventMessage;
+
+    if (durationType === "permanent") {
+      updatedItem = { ...item, conditions: [...conditions, condition.id] };
+      eventMessage = `Aplicada condição ${condition.name} em ${item.name} sem duração.`;
+    } else {
+      const amount = Number(durationValue);
+      if (!Number.isSafeInteger(amount) || amount < 1 || amount > 1000000) {
+        setError("A duração informada é inválida.");
+        return false;
+      }
+
+      const effect = {
+        id: createEffectId(),
+        conditionId: condition.id,
+        name: condition.name,
+        durationType,
+        appliedAt: new Date(now).toISOString(),
+      };
+
+      if (durationType === "turns") {
+        const sequence = Number(extras.turnSequence);
+        effect.remainingTurns = amount;
+        effect.appliedAtTurnSequence = Number.isSafeInteger(sequence) && sequence >= 0 ? sequence : 0;
+        eventMessage = `Aplicado ${condition.name} em ${item.name} por ${amount} turno(s) do alvo.`;
+      } else if (durationType === "time") {
+        const unitMs = timeUnit === "hours" ? 60 * 60 * 1000 : 60 * 1000;
+        const expiresAt = now + amount * unitMs;
+        if (!Number.isFinite(expiresAt) || !Number.isFinite(new Date(expiresAt).getTime())) {
+          setError("A duração por tempo excede o limite permitido.");
+          return false;
+        }
+        effect.expiresAt = new Date(expiresAt).toISOString();
+        eventMessage = `Aplicado ${condition.name} em ${item.name} por ${amount} ${timeUnit === "hours" ? "hora(s)" : "minuto(s)"}.`;
+      } else {
+        setError("Selecione uma duração válida para o efeito.");
+        return false;
+      }
+
+      updatedItem = { ...item, timedEffects: [...timedEffects, effect] };
+    }
+
+    const updatedList = list.map((combatant) =>
+      combatant.id === combatantId ? updatedItem : combatant
+    );
+    const updated = await syncEncounterUpdate(
+      { dadosExtras: { ...extras, iniciativa: updatedList } },
+      eventMessage,
+      "condicao"
+    );
+    if (updated) {
+      setError("");
+      setSuccessMsg(`${condition.name} aplicado em ${item.name}.`);
+    }
+    return Boolean(updated);
   };
 
   const handleRollAllInitiatives = () => {
@@ -267,25 +464,83 @@ export default function AdminEncontrosPage() {
     );
   };
 
-  const handleAdvance = () => {
-    const list = activeEncounter.dadosExtras?.iniciativa || [];
-    if (!list.length) return;
+  const handleEndTurn = async ({ actionType, description, damage, targetId, applyDamageToHp }) => {
+    if (!activeEncounter) return false;
+    const extras = activeEncounter.dadosExtras || {};
+    const list = Array.isArray(extras.iniciativa) ? extras.iniciativa : [];
+    if (!list.length) {
+      setError("Adicione combatentes à iniciativa antes de encerrar um turno.");
+      return false;
+    }
 
-    const currentIndex = activeEncounter.dadosExtras?.activeTurnIndex || 0;
-    const currentRound = activeEncounter.dadosExtras?.combatRound || 1;
+    const requestedIndex = Number(extras.activeTurnIndex) || 0;
+    const currentIndex = ((requestedIndex % list.length) + list.length) % list.length;
+    const activeCombatant = list[currentIndex];
+    const currentRound = Number(extras.combatRound) || 1;
     const next = advanceTurn(list, currentIndex, currentRound);
+    let updatedList = list;
+    let target = targetId ? list.find((combatant) => combatant.id === targetId) : null;
+    let hpChange = null;
 
-    syncEncounterUpdate(
+    if (applyDamageToHp) {
+      const damageAmount = Number(damage);
+      if (!target || !Number.isSafeInteger(damageAmount) || damageAmount <= 0) {
+        setError("Selecione um alvo válido e informe um dano inteiro maior que zero.");
+        return false;
+      }
+      hpChange = applyHealthChange(target.hp, target.hpMax || 10, -damageAmount);
+      updatedList = list.map((combatant) =>
+        combatant.id === target.id ? { ...combatant, hp: hpChange.currentHp } : combatant
+      );
+    }
+
+    const sequence = Number(extras.turnSequence);
+    const currentSequence = Number.isSafeInteger(sequence) && sequence >= 0 ? sequence : 0;
+    const effectResult = expireEncounterEffectsAtTurnEnd(
+      updatedList,
+      activeCombatant.id,
+      currentSequence,
+      Date.now()
+    );
+    updatedList = effectResult.combatants;
+
+    const details = [
+      `${activeCombatant.name} encerrou o turno · ${TURN_ACTION_LABELS[actionType] || "Ação"}.`,
+      description ? `Ação: ${description}.` : "",
+    ];
+    if (damage > 0) {
+      const targetName = target?.name ? ` em ${target.name}` : "";
+      details.push(`Dano informado: ${damage}${targetName}${applyDamageToHp ? " (aplicado aos PV)" : " (somente no log)"}.`);
+    }
+    if (hpChange && target) {
+      details.push(`PV de ${target.name}: ${hpChange.previousHp} → ${hpChange.currentHp}.`);
+    }
+    if (effectResult.expired.length) {
+      const expiredNames = effectResult.expired
+        .map((effect) => `${effect.effectName} (${effect.combatantName})`)
+        .join(", ");
+      details.push(`Efeito(s) encerrado(s): ${expiredNames}.`);
+    }
+    details.push(`Próximo turno: ${next.activeCombatant?.name || "—"} · Rodada ${next.round}.`);
+
+    const updated = await syncEncounterUpdate(
       {
         dadosExtras: {
-          ...(activeEncounter.dadosExtras || {}),
+          ...extras,
+          iniciativa: updatedList,
           activeTurnIndex: next.turnIndex,
           combatRound: next.round,
+          turnSequence: currentSequence + 1,
         },
       },
-      `Avançado para o turno de ${list[next.turnIndex]?.name} (Rodada ${next.round}).`,
+      details.filter(Boolean).join(" "),
       "turno"
     );
+    if (updated) {
+      setError("");
+      setSuccessMsg(`${activeCombatant.name} encerrou o turno. Turno de ${next.activeCombatant?.name || "—"} iniciado.`);
+    }
+    return Boolean(updated);
   };
 
   const handleDistributeXp = async () => {
@@ -448,6 +703,9 @@ export default function AdminEncontrosPage() {
   const currentInitiative = activeEncounter?.dadosExtras?.iniciativa || [];
   const currentRound = activeEncounter?.dadosExtras?.combatRound || 1;
   const currentTurnIndex = activeEncounter?.dadosExtras?.activeTurnIndex || 0;
+  const activeCombatant = currentInitiative.length
+    ? currentInitiative[((currentTurnIndex % currentInitiative.length) + currentInitiative.length) % currentInitiative.length]
+    : null;
   const legacyCombatLog = (activeEncounter?.dadosExtras?.logHistorico || []).map(
     normalizeLegacyBattleLogEntry
   );
@@ -499,12 +757,12 @@ export default function AdminEncontrosPage() {
       </div>
 
       {successMsg && (
-        <div className="border border-emerald-500/40 bg-emerald-950/20 p-3 text-sm text-emerald-300">
+        <div role="status" aria-live="polite" className="border border-emerald-500/40 bg-emerald-950/20 p-3 text-sm text-emerald-300">
           {successMsg}
         </div>
       )}
       {error && (
-        <div className="border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive-foreground">
+        <div role="alert" aria-live="assertive" className="border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive-foreground">
           {error}
         </div>
       )}
@@ -553,16 +811,17 @@ export default function AdminEncontrosPage() {
                   <button
                     type="button"
                     onClick={handleRollAllInitiatives}
-                    className="flex min-h-9 items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 text-xs font-semibold text-primary hover:bg-primary/20"
+                    className="flex min-h-11 items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-3 text-xs font-semibold text-primary hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <Dices size={14} /> Rolar Todos
                   </button>
                   <button
                     type="button"
-                    onClick={handleAdvance}
-                    className="flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-bold uppercase text-primary-foreground hover:brightness-110 active:scale-95 shadow-sm shadow-primary/20"
+                    onClick={() => setTurnModalOpen(true)}
+                    disabled={!activeCombatant || activeEncounter.ativo === false}
+                    className="flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-bold uppercase text-primary-foreground hover:brightness-110 active:scale-95 shadow-sm shadow-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <Play size={13} /> Avançar Turno
+                    <Play size={13} /> Passar Turno
                   </button>
                   {activeEncounter.ativo !== false ? (
                     <button
@@ -607,6 +866,7 @@ export default function AdminEncontrosPage() {
                     const isNpc = c.type === "NPC";
                     const isDead = Number(c.hp || 0) <= 0;
                     const itemConditions = Array.isArray(c.conditions) ? c.conditions : [];
+                    const itemTimedEffects = Array.isArray(c.timedEffects) ? c.timedEffects : [];
                     const isPickerOpen = openConditionPickerId === c.id;
 
                     return (
@@ -654,9 +914,29 @@ export default function AdminEncontrosPage() {
                                     key={condId}
                                     type="button"
                                     onClick={() => handleToggleCondition(c.id, condId)}
-                                    className="rounded bg-rose-950/40 px-1.5 py-0.2 text-[10px] font-semibold text-rose-300 border border-rose-500/30 hover:bg-rose-900/60"
+                                    aria-label={`Remover condição ${CONDITIONS_LIST.find((condition) => condition.id === condId)?.name || condId} de ${c.name}`}
+                                    className="min-h-11 rounded bg-rose-950/40 px-2 text-[11px] font-semibold text-rose-300 border border-rose-500/30 hover:bg-rose-900/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                   >
-                                    {condId} ×
+                                    {CONDITIONS_LIST.find((condition) => condition.id === condId)?.name || condId} ×
+                                  </button>
+                                ))}
+                                {itemTimedEffects.map((effect) => (
+                                  <button
+                                    key={effect.id}
+                                    type="button"
+                                    onClick={() => handleRemoveTimedEffect(c.id, effect.id)}
+                                    aria-label={`Remover efeito ${effect.name || effect.conditionId} de ${c.name}`}
+                                    title="Remover efeito"
+                                    className="inline-flex min-h-11 items-center gap-1 rounded border border-cyan-500/30 bg-cyan-950/40 px-2 text-[11px] font-semibold text-cyan-200 hover:bg-cyan-900/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                  >
+                                    <Timer size={10} aria-hidden="true" />
+                                    {effect.name || effect.conditionId}
+                                    <span className="text-cyan-100/70">
+                                      {effect.durationType === "turns"
+                                        ? `${effect.remainingTurns} ${Number(effect.remainingTurns) === 1 ? "turno" : "turnos"}`
+                                        : formatEffectTimeRemaining(effect.expiresAt, clockNow)}
+                                    </span>
+                                    ×
                                   </button>
                                 ))}
                                 <button
@@ -664,7 +944,9 @@ export default function AdminEncontrosPage() {
                                   onClick={() =>
                                     setOpenConditionPickerId(isPickerOpen ? null : c.id)
                                   }
-                                  className="rounded border border-border px-1.5 py-0.2 text-[10px] text-muted-foreground hover:border-primary"
+                                  aria-expanded={isPickerOpen}
+                                  aria-label={`${isPickerOpen ? "Fechar seletor de condições de" : "Aplicar condição a"} ${c.name}`}
+                                  className="min-h-11 rounded border border-border px-2 text-[11px] text-muted-foreground hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 >
                                   + Condição
                                 </button>
@@ -718,13 +1000,15 @@ export default function AdminEncontrosPage() {
                         {isPickerOpen && (
                           <div className="mt-3 border-t border-border pt-2 flex flex-wrap gap-1">
                             {CONDITIONS_LIST.map((cond) => {
-                              const active = itemConditions.includes(cond.id);
+                              const active =
+                                itemConditions.includes(cond.id)
+                                || itemTimedEffects.some((effect) => effect.conditionId === cond.id);
                               return (
                                 <button
                                   key={cond.id}
                                   type="button"
                                   onClick={() => handleToggleCondition(c.id, cond.id)}
-                                  className={`rounded px-1.5 py-0.5 text-[10px] transition ${
+                                  className={`min-h-11 rounded px-2 text-[11px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                                     active
                                       ? "bg-rose-600 text-white font-bold"
                                       : "border border-border bg-secondary text-muted-foreground hover:border-primary"
@@ -798,6 +1082,27 @@ export default function AdminEncontrosPage() {
         onAddHero={handleAddHeroToEncounter}
         onAddNpc={handleAddNpcToEncounter}
       />
+
+      <EndTurnModal
+        isOpen={turnModalOpen}
+        combatant={activeCombatant}
+        round={currentRound}
+        targets={currentInitiative}
+        onClose={() => setTurnModalOpen(false)}
+        onConfirm={handleEndTurn}
+      />
+
+      {conditionToApply && (
+        <EncounterEffectModal
+          condition={conditionToApply.condition}
+          combatantName={
+            currentInitiative.find((combatant) => combatant.id === conditionToApply.combatantId)?.name
+            || "combatente"
+          }
+          onClose={() => setConditionToApply(null)}
+          onApply={handleApplyCondition}
+        />
+      )}
 
       {/* Modal de Finalização do Encontro */}
       <FinalizarEncounterModal

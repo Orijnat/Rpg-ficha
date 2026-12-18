@@ -1,7 +1,7 @@
 {
-  "timestamp": "2026-12-14T17:43:11-03:00",
-  "session_id": "player-modals-2026-12-14",
-  "user_prompt": "commite e de push para a main",
-  "status": "committed_and_pushed",
-  "notes": "Campos opcionais de imagem URL/upload de companheiros e NPCs commitados como 510a621 e enviados para origin/main. vercel.json permaneceu limpo e fora do commit."
+  "timestamp": "2026-12-18T10:18:53-03:00",
+  "session_id": "6541faaf-2ccc-4657-b391-1810ac31be37",
+  "user_prompt": "poderia mandar para a main",
+  "status": "validated_ready_to_publish",
+  "notes": "Upgrade Next.js 16.5.3 integrado à main em commit próprio. Build passou; testes 199/199; lint 0 erros e 46 avisos. Funcionalidades de turno/efeitos, mapa/agente auditor e documentação serão commitadas e enviadas junto."
 }

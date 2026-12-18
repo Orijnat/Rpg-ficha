@@ -53,6 +53,7 @@ Rpg-ficha/
 │       └── __tests__/          # 162 testes (node test runner)
 ├── docs/                       # Documentação técnica do projeto
 ├── .agents/                    # Skills e memórias dos agentes IA
+├── .github/agents/             # Agentes especialistas, incluindo auditoria de arquivos
 ├── .env.example                # NEXT_PUBLIC_API_URL=http://localhost:3333/api
 ├── next.config.mjs             # React Compiler + security headers
 └── vercel.json                 # Framework Next.js (deploy na Vercel)
@@ -143,6 +144,7 @@ Checklist completo de deploy, incidentes e rotação de chaves: [`docs/RUNBOOK-P
 | Documento | Conteúdo |
 |:---|:---|
 | [ARCHITECTURE.md](./docs/ARCHITECTURE.md) | **Documentação completa do sistema**: front + back, fluxo de sync, auth/sessões, contrato da API, infra, armadilhas conhecidas |
+| [MAPA-ECOSSISTEMA.md](./docs/MAPA-ECOSSISTEMA.md) | Mapa de camadas, domínios, dados, deploy e critérios de auditoria de arquivos |
 | [RPG_RULES.md](./docs/RPG_RULES.md) | Os 7 atributos, fórmulas d20, tabela de modificadores e 19 perícias |
 | [DATABASE_SCHEMA.md](./docs/DATABASE_SCHEMA.md) | Modelo relacional, modelos Sequelize e tipos PostgreSQL |
 | [RUNBOOK-PRODUCAO.md](./docs/RUNBOOK-PRODUCAO.md) | Deploy, monitoramento, incidentes, rotação de JWT/OAuth |

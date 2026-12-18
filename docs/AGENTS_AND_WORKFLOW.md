@@ -68,3 +68,16 @@ Qualquer sub-agente pode ser invocado no prompt do orquestrador ou diretamente p
 - *"Acione o `@dice-mechanic` para implementar a rolagem com vantagem no d20."*
 - *"Peça ao `@rpg-rules-engine` para ajustar a fórmula das perícias de SAB."*
 - *"Chame o `@frontend-artisan` para refazer o card de atributos no mobile."*
+
+## 5. Auditoria de arquivos do ecossistema
+
+O agente [`auditor-arquivos-rpg`](../.github/agents/auditor-arquivos-rpg.agent.md)
+mapeia os repositórios frontend/backend e avalia a função de arquivos de código,
+configuração, banco, documentação, testes, agentes e skills. Ele cruza imports,
+convenções do framework, scripts, deploy, referências dinâmicas e histórico Git;
+ausência de import direto não é razão suficiente para remoção.
+
+O mapa de partida está em [`MAPA-ECOSSISTEMA.md`](./MAPA-ECOSSISTEMA.md). Exclusões
+são limitadas a candidatos de alta confiança, caminho único e sem mudanças locais
+do usuário. Migrations, configurações, segredos, assets, documentação de valor
+incerto e arquivos de governança não são removidos sem confirmação específica.
